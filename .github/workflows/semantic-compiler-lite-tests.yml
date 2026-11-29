@@ -8,6 +8,7 @@ on:
       - "universal_compat.py"
       - "upstream_sources.py"
       - "upstream_source_classifier.py"
+      - "domain_projection.py"
       - "upstream_sources.json"
       - ".github/workflows/semantic-compiler-tests.yml"
       - ".github/workflows/semantic-compiler-lite-tests.yml"
@@ -27,9 +28,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python source
-        run: python -m py_compile Adblock_Rule_Generator_Lite.py upstream_sources.py upstream_source_classifier.py universal_compat.py
+        run: python -m py_compile Adblock_Rule_Generator_Lite.py upstream_sources.py upstream_source_classifier.py universal_compat.py domain_projection.py
       - name: Run semantic regression checks
         run: python Adblock_Rule_Generator_Lite.py --self-test
+      - name: Run domain projection regression checks
+        run: python domain_projection.py --self-test
 
   live-source-audit:
     if: github.event_name == 'pull_request'
@@ -47,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python Adblock_Rule_Generator_Lite.py --target universal --allow-lossy --output /tmp/semantic-compiled-lite-filter.txt --report semantic-lite-live-audit.json
+          python Adblock_Rule_Generator_Lite.py --target universal --output /tmp/semantic-compiled-lite-filter.txt --report semantic-lite-live-audit.json
           code=$?
           echo "strict_compiler_exit_code=$code" > semantic-lite-live-audit-status.txt
           echo "Strict Lite compilation exit code: $code"
