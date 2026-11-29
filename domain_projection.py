@@ -276,7 +276,9 @@ def run_self_tests() -> int:
 
     rules = ["||example.com^$important", "@@||example.com^$important"]
     hosts, _ = project_hosts(rules)
-    check("important exception remains effective", hosts, [])
+    check("important exception remains effective in Hosts", hosts, [])
+    domains, _ = project_domain_list(rules)
+    check("important exception remains effective in DOMAIN", domains, [])
 
     rules = [
         "||example.com^",
@@ -285,7 +287,7 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])
 
-    print("Passed 11 domain projection semantic regression checks.")
+    print("Passed 18 domain projection semantic regression checks.")
     return 0
 
 
