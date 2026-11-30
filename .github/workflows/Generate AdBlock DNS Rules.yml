@@ -1,6 +1,11 @@
 name: Generate AdBlock DNS Rules
 
 on:
+  pull_request:
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - ".github/workflows/Generate AdBlock DNS Rules.yml"
   schedule:
     - cron: '*/20 * * * *'
   workflow_dispatch:
@@ -25,6 +30,7 @@ jobs:
           token: ${{ secrets.TOKEN || github.token }}
 
       - name: 同步 main 分支
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -41,6 +47,7 @@ jobs:
         run: |
           import datetime
           import ipaddress
+          import json
           import os
           import re
           from collections import Counter
@@ -386,7 +393,7 @@ jobs:
 
               return ",".join(result), None
 
-          def parse_adguard_dns_rule(candidate: str, allow_exact_anchor=True):
+          def parse_adguard_dns_rule(candidate: str, allow_exact_anchor=False):
               if not candidate:
                   return None, "empty rule"
 
@@ -413,15 +420,12 @@ jobs:
               exact_anchor = False
 
               if not pattern.startswith(("/", "|")) and "*" not in pattern:
-                  bare_domain = canonical_domain(pattern)
-                  if bare_domain:
-                      normalized = f"{allow_prefix}|{bare_domain}^"
-                      if modifier_text is not None:
-                          normalized_modifiers, error = parse_modifiers(modifier_text)
-                          if error:
-                              return None, error
-                          normalized += "$" + normalized_modifiers
-                      return normalized, None
+                  # An unanchored ABP text filter may match anywhere in a request URL.
+                  # It is not an exact hostname and must never be promoted to a DNS rule.
+                  return None, (
+                      "unanchored ABP text filters do not have hostname-only "
+                      "semantics and cannot be projected to DNS"
+                  )
 
               if (
                   pattern.startswith("||")
@@ -442,7 +446,35 @@ jobs:
                   exact_anchor = True
 
               elif pattern.startswith("/") and pattern.endswith("/") and len(pattern) > 2:
-                  return None, "regular-expression hostname masks are excluded from DNS output"
+                  # The main compiler emits one deliberately narrow regex template for
+                  # domains-exact / Hosts inputs. Decode only that exact URL-authority
+                  # shape; arbitrary URL regexes remain out of scope for DNS projection.
+                  regex_body = pattern[1:-1]
+                  exact_url_prefix = r"^https?:\\/\\/(?:[^\\/?#@]+@)?"
+                  exact_url_suffix = r"(?::[0-9]+)?(?:[\\/?#]|$)"
+                  if (
+                      regex_body.startswith(exact_url_prefix)
+                      and regex_body.endswith(exact_url_suffix)
+                  ):
+                      escaped_host = regex_body[
+                          len(exact_url_prefix):-len(exact_url_suffix)
+                      ]
+                      if not re.fullmatch(r"(?:[A-Za-z0-9-]|\\\\\\.)+", escaped_host):
+                          return None, "unsupported hostname encoding in exact-host URL regex"
+                      exact_host = canonical_domain(escaped_host.replace(r"\\.", "."))
+                      if not exact_host:
+                          return None, "invalid hostname in exact-host URL regex"
+                      normalized = f"{allow_prefix}|{exact_host}^"
+                      if modifier_text is not None:
+                          normalized_modifiers, error = parse_modifiers(modifier_text)
+                          if error:
+                              return None, error
+                          normalized += "$" + normalized_modifiers
+                      return normalized, None
+                  return None, (
+                      "regular-expression rule is not the compiler's canonical "
+                      "exact-host URL-authority template"
+                  )
 
               elif pattern.startswith("||") and pattern.endswith("^") and "*" in pattern[2:-1]:
                   wildcard_domain = pattern[2:-1].lower()
@@ -614,6 +646,7 @@ jobs:
               rejected_samples = []
               rules = []
               seen = set()
+              considered_lines = 0
 
               for line_number, original_line in enumerate(input_lines, 1):
                   line = original_line.rstrip("\r\n")
@@ -624,6 +657,9 @@ jobs:
                       raise FatalConversionError(
                           f"{input_path}:{line_number}: {error}"
                       ) from error
+
+                  if kind not in ("empty", "comment"):
+                      considered_lines += 1
 
                   if reason:
                       stats["rejected"] += 1
@@ -682,6 +718,32 @@ jobs:
                   ZoneInfo("Asia/Singapore")
               ).strftime("%Y-%m-%d %H:%M:%S %Z")
 
+              rejection_rate = (
+                  stats["rejected"] / considered_lines
+                  if considered_lines
+                  else 0.0
+              )
+              configured_max_rejection_rate = os.getenv(
+                  "DNS_MAX_REJECTION_RATIO"
+              )
+              if configured_max_rejection_rate is not None:
+                  try:
+                      maximum_rejection_rate = float(configured_max_rejection_rate)
+                  except ValueError as error:
+                      raise RuntimeError(
+                          "DNS_MAX_REJECTION_RATIO must be a number between 0 and 1"
+                      ) from error
+                  if not 0.0 <= maximum_rejection_rate <= 1.0:
+                      raise RuntimeError(
+                          "DNS_MAX_REJECTION_RATIO must be between 0 and 1"
+                      )
+                  if rejection_rate > maximum_rejection_rate:
+                      raise RuntimeError(
+                          f"{input_path}: rejected {rejection_rate:.2%} of "
+                          f"{considered_lines} candidate lines, exceeding "
+                          f"DNS_MAX_REJECTION_RATIO={maximum_rejection_rate:.2%}"
+                      )
+
               header = (
                   f"!Title: {title}\n"
                   f"!Description: 一个汇总了多个DNS过滤器规则的DNS过滤器，每20分钟更新一次，确保即时同步上游减少误杀\n"
@@ -694,9 +756,45 @@ jobs:
 
               document = header + "\n" + "\n".join(rules) + "\n"
 
+              audit_path = str(Path(output_path).with_suffix(".audit.json"))
+              audit_report = {
+                  "schema_version": 1,
+                  "generated_at": timestamp,
+                  "input_file": input_path,
+                  "output_file": output_path,
+                  "output_format": "AdGuard DNS filtering syntax",
+                  "summary": {
+                      "input_lines": len(input_lines),
+                      "considered_lines": considered_lines,
+                      "rejected_lines": stats["rejected"],
+                      "rejection_ratio": round(rejection_rate, 6),
+                      "output_rules": len(rules),
+                      "duplicate_rules": stats["duplicates"],
+                      "badfilter_removed": stats["badfilter: removed"],
+                      "badfilter_unmatched": stats["badfilter: unmatched"],
+                  },
+                  "conversion_counts": {
+                      key.removeprefix("converted: "): value
+                      for key, value in sorted(stats.items())
+                      if key.startswith("converted: ")
+                  },
+                  "rejection_reasons": {
+                      key.removeprefix("reason: "): value
+                      for key, value in sorted(stats.items())
+                      if key.startswith("reason: ")
+                  },
+                  "stats": dict(sorted(stats.items())),
+                  "rejected_samples": rejected_samples,
+              }
+              audit_document = json.dumps(
+                  audit_report, ensure_ascii=False, indent=2
+              ) + "\n"
+
               return {
                   "input_path": input_path,
                   "output_path": output_path,
+                  "audit_path": audit_path,
+                  "audit_document": audit_document,
                   "title": title,
                   "document": document,
                   "rules": rules,
@@ -744,6 +842,72 @@ jobs:
                   seen.add(candidate)
                   validated += 1
 
+          def run_semantic_regression_tests():
+              """Golden tests for ABP-to-DNS semantic boundaries and safe projections."""
+              def expect_accept(candidate, expected, *, allow_exact_anchor=False):
+                  actual, error = parse_adguard_dns_rule(
+                      candidate, allow_exact_anchor=allow_exact_anchor
+                  )
+                  if error or actual != expected:
+                      raise AssertionError(
+                          f"expected {candidate!r} -> {expected!r}; "
+                          f"got {actual!r}, error={error!r}"
+                      )
+
+              def expect_reject(candidate):
+                  actual, error = parse_adguard_dns_rule(candidate)
+                  if not error or actual is not None:
+                      raise AssertionError(
+                          f"expected rejection for {candidate!r}; "
+                          f"got {actual!r}, error={error!r}"
+                      )
+
+              # ABP unanchored text can occur anywhere in the URL.
+              expect_reject("example.com")
+              # A single ABP pipe anchors the request URL, not the DNS hostname.
+              expect_reject("|example.com^")
+              # Double-pipe domain anchoring has the intended root+subdomain scope.
+              expect_accept("||example.com^", "||example.com^")
+              expect_accept("@@||example.com^", "@@||example.com^")
+              expect_accept(
+                  "||example.com^$important",
+                  "||example.com^$important",
+              )
+              # Only the exact regex emitted by exact_hostname_regex_rule is decoded.
+              expect_accept(
+                  r"/^https?:\\/\\/(?:[^\\/?#@]+@)?example\\.com(?::[0-9]+)?(?:[\\/?#]|$)/",
+                  "|example.com^",
+              )
+              expect_accept(
+                  r"@@/^https?:\\/\\/(?:[^\\/?#@]+@)?example\\.com(?::[0-9]+)?(?:[\\/?#]|$)/",
+                  "@@|example.com^",
+              )
+              expect_reject(r"/^https?:\\/\\/.*example\\.com/")
+              expect_reject("||example.com^$script")
+
+              hosts_recognized, hosts_rules, hosts_error = parse_hosts_as_adguard(
+                  "0.0.0.0 example.com"
+              )
+              if (
+                  not hosts_recognized
+                  or hosts_error
+                  or hosts_rules != ["|example.com^"]
+              ):
+                  raise AssertionError(
+                      "Hosts mappings must remain exact-host DNS projections"
+                  )
+
+              # Exact anchors are accepted only when validating already-generated
+              # AdGuard DNS output, not when interpreting an ABP input line.
+              expect_accept(
+                  "|example.com^",
+                  "|example.com^",
+                  allow_exact_anchor=True,
+              )
+              print("DNS projection semantic regression tests: passed (10 cases)")
+
+          run_semantic_regression_tests()
+
           # 分别生成主版和 Lite 版 DNS 规则，并在全部通过校验后写入文件。
           output_specs = [
               (
@@ -769,18 +933,28 @@ jobs:
           for result in generated_results:
               output_path = Path(result["output_path"])
               output_path.write_text(result["document"], encoding="utf-8")
+              audit_path = Path(result["audit_path"])
+              audit_path.write_text(
+                  result["audit_document"], encoding="utf-8"
+              )
+              summary = json.loads(result["audit_document"])["summary"]
               print(
                   f"Generated {output_path}: "
-                  f"{len(result['rules'])} DNS rules."
+                  f"{len(result['rules'])} DNS rules; "
+                  f"rejected {summary['rejected_lines']}/"
+                  f"{summary['considered_lines']} candidate lines "
+                  f"({summary['rejection_ratio']:.2%})."
               )
+              print(f"Conversion audit: {audit_path}")
 
       - name: Commit and safely push DNS rules
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK_RULE_COLLECTION_DNS.txt ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
+          git add ADBLOCK_RULE_COLLECTION_DNS.txt ADBLOCK_RULE_COLLECTION_DNS_Lite.txt ADBLOCK_RULE_COLLECTION_DNS.audit.json ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
