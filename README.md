@@ -38,18 +38,25 @@ flowchart LR
 
     subgraph PROJ["格式投影"]
         DNS["DNS 转换<br/>（工作流内置）"]
-        DP["domain_projection.py"]
+        COMMON["_projection_common.py<br/>规则解析 · 例外语义 · 索引"]
+        HOST4["HOST_projection.py<br/>IPv4 Hosts"]
+        HOST6["HOST_ipv6_projection.py<br/>IPv6 Hosts"]
+        DOMAIN["Domain_projection.py<br/>纯封禁域名"]
     end
 
     ABP --> DNS --> O1["DNS<br/>AdGuard DNS 语法"]
-    ABP --> DP
-    DP --> O2["Hosts / Hosts IPv6"]
-    DP --> O3["DOMAIN"]
+    ABP --> COMMON
+    COMMON --> HOST4
+    COMMON --> HOST6
+    COMMON --> DOMAIN
+    HOST4 --> O2["IPv4 Hosts"]
+    HOST6 --> O3["IPv6 Hosts"]
+    DOMAIN --> O4["DOMAIN"]
 
     ABP -. 校验 .-> V1["AdGuard Filters Compiler"]
     O1 -. 校验 .-> V2["AdGuard Hostlist Compiler"]
 
-    ABP & O1 & O2 & O3 --> REL["仓库根目录订阅文件 · Release"]
+    ABP & O1 & O2 & O3 & O4 --> REL["仓库根目录订阅文件 · Release"]
 ```
 
 ```text
@@ -64,7 +71,10 @@ scripts/
 │   ├── Adblock_Rule_Generator.py      # Main 规则生成器
 │   └── Adblock_Rule_Generator_Lite.py # Lite 规则生成器
 └── projections/
-    ├── domain_projection.py           # ABP → Hosts / DOMAIN 投影
+    ├── _projection_common.py          # 规则解析、badfilter / important 与索引
+    ├── HOST_projection.py             # ABP → IPv4 Hosts
+    ├── HOST_ipv6_projection.py        # ABP → IPv6 Hosts
+    ├── Domain_projection.py           # ABP → 纯封禁域名列表
     ├── validate_adguard_filters.mjs   # 聚合 ABP 规则校验（AdGuard Filters Compiler）
     └── validate_adguard_dns.mjs       # DNS 规则校验（AdGuard Hostlist Compiler）
 ```

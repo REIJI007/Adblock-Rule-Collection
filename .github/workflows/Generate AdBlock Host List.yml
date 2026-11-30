@@ -44,7 +44,7 @@ jobs:
           from pathlib import Path
           from datetime import datetime, timezone, timedelta
           from time import perf_counter
-          from scripts.projections.domain_projection import project_hosts
+          from scripts.projections.HOST_projection import project_hosts
 
           SOURCES = [
               ("ADBLOCK_RULE_COLLECTION.txt",
