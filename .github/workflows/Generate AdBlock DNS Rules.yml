@@ -7,6 +7,7 @@ on:
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/validate_adguard_dns.go"
       - "go.mod"
+      - "go.sum"
       - ".github/workflows/Generate AdBlock DNS Rules.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -989,7 +990,9 @@ jobs:
           cache: false
 
       - name: Resolve and verify Go module dependencies
-        run: go mod download
+        run: |
+          go mod download all
+          go mod verify
 
       - name: Validate DNS output with AdGuard urlfilter
         run: |
