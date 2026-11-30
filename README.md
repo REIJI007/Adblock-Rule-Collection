@@ -56,7 +56,7 @@ flowchart LR
     ABP -. 校验 .-> V1["AdGuard Filters Compiler"]
     O1 -. 校验 .-> V2["AdGuard Hostlist Compiler"]
 
-    ABP & O1 & O2 & O3 --> REL["仓库根目录订阅文件 · Release"]
+    ABP & O1 & O2 & O3 & O4 --> REL["仓库根目录订阅文件 · Release"]
 ```
 
 ```text

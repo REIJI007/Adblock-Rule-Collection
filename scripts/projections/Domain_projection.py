@@ -134,7 +134,7 @@ def run_self_tests() -> int:
         if actual != expected:
             raise AssertionError(f"{name}: expected {expected!r}, got {actual!r}")
 
-    exact = r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"
+    exact = _EXACT_HOST_PREFIX + r"example\.com" + _EXACT_HOST_SUFFIX
     domains, stats = project_domain_list([exact])
     check("exact-host regex is not widened into a domain suffix", domains, [])
     check("nonrepresentable exact-host rule is reported", stats["exact_host_block_rules_omitted"], 1)

@@ -152,7 +152,7 @@ def run_self_tests() -> int:
         if actual != expected:
             raise AssertionError(f"{name}: expected {expected!r}, got {actual!r}")
 
-    exact = r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"
+    exact = _EXACT_HOST_PREFIX + r"example\.com" + _EXACT_HOST_SUFFIX
     hosts, stats = project_hosts([exact])
     check("exact-host regex projects to IPv4 Hosts", hosts, ["example.com"])
     check("exact-host projection is counted", stats["exact_host_rules_projected"], 1)
@@ -202,7 +202,7 @@ def run_self_tests() -> int:
 
     rules = [
         "||example.com^",
-        r"@@/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/",
+        "@@" + exact,
     ]
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])
