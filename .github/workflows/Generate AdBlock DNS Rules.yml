@@ -818,7 +818,7 @@ jobs:
 
               document = header + "\n" + "\n".join(rules) + "\n"
 
-              audit_path = str(Path(output_path).with_suffix(".audit.json"))
+              audit_path = str(Path("audit") / Path(output_path).with_suffix(".audit.json").name)
               audit_report = {
                   "schema_version": 1,
                   "generated_at": timestamp,
@@ -1021,6 +1021,7 @@ jobs:
               output_path = Path(result["output_path"])
               output_path.write_text(result["document"], encoding="utf-8")
               audit_path = Path(result["audit_path"])
+              audit_path.parent.mkdir(parents=True, exist_ok=True)
               audit_path.write_text(
                   result["audit_document"], encoding="utf-8"
               )
@@ -1047,7 +1048,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK_RULE_COLLECTION_DNS.txt ADBLOCK_RULE_COLLECTION_DNS_Lite.txt ADBLOCK_RULE_COLLECTION_DNS.audit.json ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json
+          git add ADBLOCK_RULE_COLLECTION_DNS.txt ADBLOCK_RULE_COLLECTION_DNS_Lite.txt audit/ADBLOCK_RULE_COLLECTION_DNS.audit.json audit/ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
