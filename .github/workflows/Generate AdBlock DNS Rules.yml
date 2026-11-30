@@ -43,6 +43,8 @@ jobs:
           python-version: '3.x'
 
       - name: Convert and validate AdGuard DNS rules
+        env:
+          DNS_MAX_REJECTION_RATIO: ${{ vars.DNS_MAX_REJECTION_RATIO }}
         shell: python3 {0}
         run: |
           import datetime
@@ -723,8 +725,8 @@ jobs:
                   if considered_lines
                   else 0.0
               )
-              configured_max_rejection_rate = os.getenv(
-                  "DNS_MAX_REJECTION_RATIO"
+              configured_max_rejection_rate = (
+                  os.getenv("DNS_MAX_REJECTION_RATIO", "").strip() or None
               )
               if configured_max_rejection_rate is not None:
                   try:
@@ -904,7 +906,7 @@ jobs:
                   "|example.com^",
                   allow_exact_anchor=True,
               )
-              print("DNS projection semantic regression tests: passed (10 cases)")
+              print("DNS projection semantic regression tests: passed (11 cases)")
 
           run_semantic_regression_tests()
 
