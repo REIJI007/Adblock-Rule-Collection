@@ -1,29 +1,29 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01 00:41:10 +08",
+  "generated_at": "2026-12-01 01:02:28 +08",
   "input_file": "ADBLOCK_RULE_COLLECTION_Lite.txt",
   "output_file": "ADBLOCK_RULE_COLLECTION_DNS_Lite.txt",
   "output_format": "AdGuard DNS filtering syntax",
   "summary": {
-    "input_lines": 1323756,
-    "considered_lines": 1307076,
-    "rejected_lines": 494666,
-    "rejection_ratio": 0.378452,
-    "output_rules": 812366,
+    "input_lines": 1323779,
+    "considered_lines": 1307099,
+    "rejected_lines": 494673,
+    "rejection_ratio": 0.378451,
+    "output_rules": 812382,
     "duplicate_rules": 4,
     "badfilter_removed": 11,
     "badfilter_unmatched": 18
   },
   "conversion_counts": {
-    "adblock-style": 812381,
+    "adblock-style": 812397,
     "badfilter": 29
   },
   "rejection_reasons": {
     "Hosts mapping has no hostname": 27,
     "invalid hostname or IP literal": 430,
-    "pattern is not a supported AdGuard DNS hostname rule": 36166,
+    "pattern is not a supported AdGuard DNS hostname rule": 36167,
     "regular-expression rule is not the compiler's canonical exact-host URL-authority template": 382,
-    "unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 438918,
+    "unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 438924,
     "unsupported hostname encoding in exact-host URL regex": 1570,
     "unsupported hostname pattern": 669,
     "unsupported or non-portable modifier: 3p": 5704,
@@ -55,14 +55,14 @@
   "stats": {
     "badfilter: removed": 11,
     "badfilter: unmatched": 18,
-    "converted: adblock-style": 812381,
+    "converted: adblock-style": 812397,
     "converted: badfilter": 29,
     "duplicates": 4,
     "reason: Hosts mapping has no hostname": 27,
     "reason: invalid hostname or IP literal": 430,
-    "reason: pattern is not a supported AdGuard DNS hostname rule": 36166,
+    "reason: pattern is not a supported AdGuard DNS hostname rule": 36167,
     "reason: regular-expression rule is not the compiler's canonical exact-host URL-authority template": 382,
-    "reason: unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 438918,
+    "reason: unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 438924,
     "reason: unsupported hostname encoding in exact-host URL regex": 1570,
     "reason: unsupported hostname pattern": 669,
     "reason: unsupported or non-portable modifier: 3p": 5704,
@@ -90,8 +90,8 @@
     "reason: unsupported or non-portable modifier: ~xmlhttprequest": 1,
     "reason: unsupported wildcard hostname pattern": 135,
     "reason: unterminated quoted or escaped value": 1,
-    "rejected": 494666,
-    "rejected: exception rule": 12287
+    "rejected": 494673,
+    "rejected: exception rule": 12288
   },
   "rejected_samples": [
     "ADBLOCK_RULE_COLLECTION_Lite.txt:16681: pattern is not a supported AdGuard DNS hostname rule: %2F%2Flinks.*.com%2Fe%2Feo%3F_t%3D$image",
