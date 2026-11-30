@@ -5,6 +5,8 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/validate_adguard_dns.go"
+      - "go.mod"
       - ".github/workflows/Generate AdBlock DNS Rules.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -948,6 +950,18 @@ jobs:
                   f"({summary['rejection_ratio']:.2%})."
               )
               print(f"Conversion audit: {audit_path}")
+
+      - name: Set up Go for AdGuard parser validation
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.4"
+          cache: false
+
+      - name: Validate DNS output with AdGuard urlfilter
+        run: |
+          go run ./scripts/projections/validate_adguard_dns.go \
+            ADBLOCK_RULE_COLLECTION_DNS.txt \
+            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
 
       - name: Commit and safely push DNS rules
         if: github.event_name != 'pull_request'
