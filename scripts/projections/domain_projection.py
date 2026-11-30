@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import re
+import random
+import time
 from dataclasses import dataclass
 from typing import Iterable
 
@@ -167,11 +169,38 @@ def _active_rules(lines: Iterable[str]) -> tuple[list[DomainRule], dict[str, int
     return active, stats
 
 
+def _domain_suffixes(domain: str) -> Iterable[str]:
+    """Yield a domain and each parent suffix, from most to least specific."""
+    labels = domain.split(".")
+    for index in range(len(labels)):
+        yield ".".join(labels[index:])
+
+
+def _has_ancestor_or_self(domain: str, indexed_domains: set[str]) -> bool:
+    """Check exact or parent-domain membership in O(number of labels)."""
+    return any(suffix in indexed_domains for suffix in _domain_suffixes(domain))
+
+
+def _build_descendant_parent_index(domains: Iterable[str]) -> set[str]:
+    """Index every proper parent of each domain for O(1) descendant checks."""
+    parents: set[str] = set()
+    for domain in domains:
+        labels = domain.split(".")
+        for index in range(1, len(labels)):
+            parents.add(".".join(labels[index:]))
+    return parents
+
+
 def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
-    """Project supported block rules to Hosts entries without widening exceptions."""
+    """Project hostname rules to Hosts output using indexed suffix lookups.
+
+    The indexes keep rule evaluation proportional to domain depth rather than
+    rescanning every block and exception rule for every candidate hostname.
+    """
     active, stats = _active_rules(lines)
     blocks = [rule for rule in active if not rule.exception]
     exceptions = [rule for rule in active if rule.exception]
+
     # A Hosts file maps names to addresses; it cannot block a URL whose
     # canonical authority is itself an IPv4 literal.
     ipv4_blocks = {
@@ -182,23 +211,58 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
         rule.domain for rule in blocks
         if not (rule.scope == "exact" and _is_ipv4_literal(rule.domain))
     }
+
+    important_block_exact = {
+        rule.domain for rule in blocks
+        if rule.important and rule.scope == "exact"
+    }
+    important_block_subtree = {
+        rule.domain for rule in blocks
+        if rule.important and rule.scope == "subtree"
+    }
+    normal_exception_exact = {
+        rule.domain for rule in exceptions
+        if not rule.important and rule.scope == "exact"
+    }
+    normal_exception_subtree = {
+        rule.domain for rule in exceptions
+        if not rule.important and rule.scope == "subtree"
+    }
+    important_exception_exact = {
+        rule.domain for rule in exceptions
+        if rule.important and rule.scope == "exact"
+    }
+    important_exception_subtree = {
+        rule.domain for rule in exceptions
+        if rule.important and rule.scope == "subtree"
+    }
+
     output: list[str] = []
     omitted_by_exception = 0
     important_hosts = 0
 
     for host in sorted(candidate_hosts):
-        applicable_blocks = [rule for rule in blocks if _rule_covers_host(rule, host)]
-        has_important_block = any(rule.important for rule in applicable_blocks)
-        applicable_exceptions = [rule for rule in exceptions if _rule_covers_host(rule, host)]
-        # $important block rules override ordinary @@ exceptions. An important
-        # exception remains effective and must not be projected as a block.
-        effective_exceptions = [
-            rule for rule in applicable_exceptions
-            if rule.important or not has_important_block
-        ]
-        if effective_exceptions:
+        has_important_block = (
+            host in important_block_exact
+            or _has_ancestor_or_self(host, important_block_subtree)
+        )
+        has_normal_exception = (
+            host in normal_exception_exact
+            or _has_ancestor_or_self(host, normal_exception_subtree)
+        )
+        has_important_exception = (
+            host in important_exception_exact
+            or _has_ancestor_or_self(host, important_exception_subtree)
+        )
+
+        # Important exceptions always remain effective. Important blocks
+        # override ordinary exceptions, but do not override important ones.
+        if has_important_exception or (
+            has_normal_exception and not has_important_block
+        ):
             omitted_by_exception += 1
             continue
+
         output.append(host)
         if has_important_block:
             important_hosts += 1
@@ -214,35 +278,66 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
 
 
 def project_domain_list(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
-    """Project subtree rules; a plain domain entry cannot encode exact-host scope."""
+    """Project subtree rules without widening scopes, using indexed lookups.
+
+    Domain-list entries cover the candidate and all its descendants. Therefore
+    an overlapping exception can be either an ancestor or a descendant of the
+    candidate. Parent-suffix sets and descendant-parent indexes cover both
+    directions without scanning the complete exception list per candidate.
+    """
     active, stats = _active_rules(lines)
     blocks = [rule for rule in active if not rule.exception]
     exceptions = [rule for rule in active if rule.exception]
     candidate_domains = {rule.domain for rule in blocks if rule.scope == "subtree"}
+
+    important_block_exact = {
+        rule.domain for rule in blocks
+        if rule.important and rule.scope == "exact"
+    }
+    important_block_subtree = {
+        rule.domain for rule in blocks
+        if rule.important and rule.scope == "subtree"
+    }
+
+    normal_exception_domains = {
+        rule.domain for rule in exceptions if not rule.important
+    }
+    important_exception_domains = {
+        rule.domain for rule in exceptions if rule.important
+    }
+    normal_exception_descendant_parents = _build_descendant_parent_index(
+        normal_exception_domains
+    )
+    important_exception_descendant_parents = _build_descendant_parent_index(
+        important_exception_domains
+    )
+
     output: list[str] = []
     omitted_by_exception = 0
     important_domains = 0
 
     for domain in sorted(candidate_domains):
-        applicable_blocks = [rule for rule in blocks if _rule_covers_host(rule, domain)]
-        has_important_block = any(rule.important for rule in applicable_blocks)
-        # A plain domain-list entry normally covers the apex and descendants.
-        # Any overlapping exception would be widened or lost, so suppress that
-        # entry unless an important block overrides an ordinary exception.
-        overlapping_exceptions = [
-            rule for rule in exceptions
-            if (
-                _is_subdomain(domain, rule.domain)
-                or _is_subdomain(rule.domain, domain)
-            )
-        ]
-        effective_exceptions = [
-            rule for rule in overlapping_exceptions
-            if rule.important or not has_important_block
-        ]
-        if effective_exceptions:
+        has_important_block = (
+            domain in important_block_exact
+            or _has_ancestor_or_self(domain, important_block_subtree)
+        )
+        has_normal_exception_overlap = (
+            _has_ancestor_or_self(domain, normal_exception_domains)
+            or domain in normal_exception_descendant_parents
+        )
+        has_important_exception_overlap = (
+            _has_ancestor_or_self(domain, important_exception_domains)
+            or domain in important_exception_descendant_parents
+        )
+
+        # Preserve the conservative projection rule: an exception anywhere
+        # inside or above the emitted suffix invalidates the broad domain entry.
+        if has_important_exception_overlap or (
+            has_normal_exception_overlap and not has_important_block
+        ):
             omitted_by_exception += 1
             continue
+
         output.append(domain)
         if has_important_block:
             important_domains += 1
@@ -259,6 +354,87 @@ def run_self_tests() -> int:
     def check(name: str, actual: object, expected: object) -> None:
         if actual != expected:
             raise AssertionError(f"{name}: expected {expected!r}, got {actual!r}")
+
+    def reference_project_hosts(lines):
+        """Original scan-based implementation retained as a test oracle."""
+        active, reference_stats = _active_rules(lines)
+        blocks = [rule for rule in active if not rule.exception]
+        exceptions = [rule for rule in active if rule.exception]
+        ipv4_blocks = {
+            rule.domain for rule in blocks
+            if rule.scope == "exact" and _is_ipv4_literal(rule.domain)
+        }
+        candidate_hosts = {
+            rule.domain for rule in blocks
+            if not (rule.scope == "exact" and _is_ipv4_literal(rule.domain))
+        }
+        output = []
+        omitted = 0
+        important_kept = 0
+        for host in sorted(candidate_hosts):
+            applicable_blocks = [
+                rule for rule in blocks if _rule_covers_host(rule, host)
+            ]
+            has_important_block = any(rule.important for rule in applicable_blocks)
+            applicable_exceptions = [
+                rule for rule in exceptions if _rule_covers_host(rule, host)
+            ]
+            effective_exceptions = [
+                rule for rule in applicable_exceptions
+                if rule.important or not has_important_block
+            ]
+            if effective_exceptions:
+                omitted += 1
+                continue
+            output.append(host)
+            if has_important_block:
+                important_kept += 1
+        reference_stats["output_hosts"] = len(output)
+        reference_stats["exact_ipv4_host_rules_omitted_from_hosts"] = len(ipv4_blocks)
+        reference_stats["hosts_omitted_by_exceptions"] = omitted
+        reference_stats["hosts_kept_by_important_priority"] = important_kept
+        reference_stats["exact_host_rules_projected"] = sum(
+            1 for rule in blocks if rule.scope == "exact" and rule.domain in output
+        )
+        return output, reference_stats
+
+    def reference_project_domain_list(lines):
+        """Original scan-based implementation retained as a test oracle."""
+        active, reference_stats = _active_rules(lines)
+        blocks = [rule for rule in active if not rule.exception]
+        exceptions = [rule for rule in active if rule.exception]
+        candidates = {rule.domain for rule in blocks if rule.scope == "subtree"}
+        output = []
+        omitted = 0
+        important_kept = 0
+        for domain in sorted(candidates):
+            applicable_blocks = [
+                rule for rule in blocks if _rule_covers_host(rule, domain)
+            ]
+            has_important_block = any(rule.important for rule in applicable_blocks)
+            overlapping_exceptions = [
+                rule for rule in exceptions
+                if (
+                    _is_subdomain(domain, rule.domain)
+                    or _is_subdomain(rule.domain, domain)
+                )
+            ]
+            effective_exceptions = [
+                rule for rule in overlapping_exceptions
+                if rule.important or not has_important_block
+            ]
+            if effective_exceptions:
+                omitted += 1
+                continue
+            output.append(domain)
+            if has_important_block:
+                important_kept += 1
+        reference_stats["output_domains"] = len(output)
+        reference_stats["exact_host_block_rules_omitted"] = reference_stats["active_exact_host_block_rules"]
+        reference_stats["exact_host_exception_rules_considered"] = reference_stats["active_exact_host_exception_rules"]
+        reference_stats["domains_omitted_by_exceptions"] = omitted
+        reference_stats["domains_kept_by_important_priority"] = important_kept
+        return output, reference_stats
 
     exact = r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/"
     hosts, stats = project_hosts([exact])
@@ -322,7 +498,89 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])
 
-    print("Passed 21 domain projection semantic regression checks.")
+    # Deterministic differential test: indexed results and every statistic
+    # must match the previous scan-based semantics across mixed rule types.
+    rng = random.Random(20261130)
+    domain_pool = [
+        "example.com",
+        "a.example.com",
+        "b.a.example.com",
+        "example.net",
+        "child.example.net",
+        "deep.child.example.net",
+        "service.example.org",
+        "other.example.org",
+        "localhost",
+    ]
+    mixed_rules = []
+    for _ in range(2500):
+        domain = rng.choice(domain_pool)
+        exception = rng.random() < 0.38
+        exact_scope = rng.random() < 0.24
+        important = rng.random() < 0.20
+        badfilter = rng.random() < 0.08
+        if exact_scope:
+            pattern = _EXACT_HOST_PREFIX + re.escape(domain) + _EXACT_HOST_SUFFIX
+        else:
+            if "." not in domain:
+                domain = "localhost.example"
+            pattern = f"||{domain}^"
+        line = ("@@" if exception else "") + pattern
+        modifiers = []
+        if important:
+            modifiers.append("important")
+        if badfilter:
+            modifiers.append("badfilter")
+        if modifiers:
+            line += "$" + ",".join(modifiers)
+        mixed_rules.append(line)
+
+    reference_hosts, reference_hosts_stats = reference_project_hosts(mixed_rules)
+    indexed_hosts, indexed_hosts_stats = project_hosts(mixed_rules)
+    check(
+        "indexed Hosts output and statistics match scan-based reference",
+        (indexed_hosts, indexed_hosts_stats),
+        (reference_hosts, reference_hosts_stats),
+    )
+
+    reference_domains, reference_domains_stats = reference_project_domain_list(mixed_rules)
+    indexed_domains, indexed_domains_stats = project_domain_list(mixed_rules)
+    check(
+        "indexed DOMAIN output and statistics match scan-based reference",
+        (indexed_domains, indexed_domains_stats),
+        (reference_domains, reference_domains_stats),
+    )
+
+    # Scale regression: 12k candidates plus 6k exceptions. The former
+    # implementation performed repeated full-list scans for every candidate.
+    scale_rules = []
+    scale_count = 12000
+    for index in range(scale_count):
+        domain = f"host{index:05d}.scale.example"
+        scale_rules.append(f"||{domain}^")
+        if index % 2 == 0:
+            scale_rules.append(f"@@||{domain}^")
+
+    started = time.perf_counter()
+    scale_hosts, scale_hosts_stats = project_hosts(scale_rules)
+    hosts_elapsed = time.perf_counter() - started
+    check("large Hosts projection returns expected count", len(scale_hosts), scale_count // 2)
+    check("large Hosts projection output statistic", scale_hosts_stats["output_hosts"], scale_count // 2)
+
+    started = time.perf_counter()
+    scale_domains, scale_domains_stats = project_domain_list(scale_rules)
+    domains_elapsed = time.perf_counter() - started
+    check("large DOMAIN projection returns expected count", len(scale_domains), scale_count // 2)
+    check("large DOMAIN projection output statistic", scale_domains_stats["output_domains"], scale_count // 2)
+
+    print(
+        "Indexed projection scale test: "
+        f"{scale_count:,} candidates, "
+        f"{len(scale_rules) - scale_count:,} exceptions; "
+        f"Hosts={hosts_elapsed:.3f}s, DOMAIN={domains_elapsed:.3f}s"
+    )
+
+    print("Passed existing domain projection checks plus differential and scale regressions.")
     return 0
 
 

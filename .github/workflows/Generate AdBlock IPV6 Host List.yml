@@ -44,6 +44,7 @@ jobs:
           import re
           from pathlib import Path
           from datetime import datetime, timezone, timedelta
+          from time import perf_counter
           from scripts.projections.domain_projection import project_hosts
 
           SOURCES = [
@@ -94,11 +95,16 @@ jobs:
               return value
 
           def parse_rules(path):
-              lines = path.read_text(
-                  encoding="utf-8-sig", errors="replace"
-              ).splitlines()
-              domains, stats = project_hosts(lines)
-              print(f"{path.name}: semantic projection statistics: {stats}")
+              started = perf_counter()
+              with path.open(
+                  "r", encoding="utf-8-sig", errors="replace"
+              ) as lines:
+                  domains, stats = project_hosts(lines)
+              elapsed = perf_counter() - started
+              print(
+                  f"{path.name}: semantic projection statistics: {stats}; "
+                  f"elapsed={elapsed:.3f}s"
+              )
               return domains
 
           # 获取东八区（UTC+8）当前时间
@@ -123,12 +129,11 @@ jobs:
                   "",
               ]
 
-              output.write_text(
-                  "\n".join(header + [
-                      f":: {domain}" for domain in domains
-                  ]) + "\n",
-                  encoding="utf-8",
-              )
+              with output.open("w", encoding="utf-8") as stream:
+                  # Preserve the original two-newline header separator.
+                  stream.write("\n".join(header) + "\n")
+                  for domain in domains:
+                      stream.write(f":: {domain}\n")
 
               print(f"{source_name}: {len(domains)} domains -> {output_name}")
           PY
