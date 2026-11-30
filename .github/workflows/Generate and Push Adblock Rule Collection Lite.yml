@@ -35,7 +35,7 @@ jobs:
         pip install requests aiohttp  # 安装requests和aiohttp库
 
     - name: Run Adblock Rule Generator Lite
-      run: python Adblock_Rule_Generator_Lite.py --target universal  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
+      run: python -m scripts.generators.Adblock_Rule_Generator_Lite --target universal  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
 
     - name: Upload universal Lite compatibility audit
       if: always()

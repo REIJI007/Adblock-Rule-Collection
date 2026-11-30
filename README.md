@@ -21,6 +21,17 @@
 | DOMAIN | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt) |
 
 
+## 项目结构
+
+```text
+scripts/
+├── generators/       # Main / Lite 规则生成器
+├── core/             # 共享编译、来源识别与来源配置读取模块
+└── projections/      # Hosts / DOMAIN 等格式投影模块
+```
+
+生成的订阅规则文件继续保留在仓库根目录，订阅 URL 无需改变。
+
 ## 规则来源
 
 [AdAway](https://github.com/AdAway/AdAway) · [AdBlocker](https://adblockultimate.net/filters) · [AdGuard](https://github.com/AdguardTeam/AdGuardFilters) · [EasyList](https://github.com/easylist/easylist) · [uBlock Origin](https://github.com/uBlockOrigin/uAssets) · [malware-filter](https://gitlab.com/malware-filter)
