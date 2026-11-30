@@ -32,28 +32,40 @@ class DomainRule:
         return (self.domain, self.scope, self.exception, self.important)
 
 
-def canonical_domain(value: str) -> str | None:
+def canonical_domain(
+    value: str,
+    *,
+    allow_single_label: bool = False,
+    allow_ipv4: bool = False,
+) -> str | None:
     if not value or value != value.strip() or "*" in value:
         return None
     value = value[:-1] if value.endswith(".") else value
-    if not value or len(value) > 253 or any(ch in value for ch in "/\\:@?#"):
+    if not value or len(value) > 253 or any(ch in value for ch in "/\\\\:@?#"):
         return None
     try:
-        ipaddress.ip_address(value)
-        return None
+        address = ipaddress.ip_address(value)
+        return str(address) if allow_ipv4 and address.version == 4 else None
     except ValueError:
         pass
     try:
         labels = [label.encode("idna").decode("ascii").lower() for label in value.split(".")]
     except UnicodeError:
         return None
-    if len(labels) < 2 or any(
+    if (not allow_single_label and len(labels) < 2) or any(
         not label or len(label) > 63 or not _DOMAIN_LABEL_RE.fullmatch(label)
         for label in labels
     ):
         return None
     result = ".".join(labels)
     return result if len(result) <= 253 else None
+
+
+def _is_ipv4_literal(value: str) -> bool:
+    try:
+        return ipaddress.ip_address(value).version == 4
+    except ValueError:
+        return False
 
 
 def _parse_pattern(body: str) -> tuple[str, str, str] | None:
@@ -70,7 +82,11 @@ def _parse_pattern(body: str) -> tuple[str, str, str] | None:
             return None
         escaped_domain = pattern[len(_EXACT_HOST_PREFIX) : -len(_EXACT_HOST_SUFFIX)]
         domain = escaped_domain.replace(r"\.", ".").replace(r"\-", "-")
-        normalized = canonical_domain(domain)
+        normalized = canonical_domain(
+            domain,
+            allow_single_label=True,
+            allow_ipv4=True,
+        )
         if normalized is None or re.escape(normalized) != escaped_domain.lower():
             return None
         return normalized, suffix[1:] if suffix else "", "exact"
@@ -156,7 +172,16 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
     active, stats = _active_rules(lines)
     blocks = [rule for rule in active if not rule.exception]
     exceptions = [rule for rule in active if rule.exception]
-    candidate_hosts = {rule.domain for rule in blocks}
+    # A Hosts file maps names to addresses; it cannot block a URL whose
+    # canonical authority is itself an IPv4 literal.
+    ipv4_blocks = {
+        rule.domain for rule in blocks
+        if rule.scope == "exact" and _is_ipv4_literal(rule.domain)
+    }
+    candidate_hosts = {
+        rule.domain for rule in blocks
+        if not (rule.scope == "exact" and _is_ipv4_literal(rule.domain))
+    }
     output: list[str] = []
     omitted_by_exception = 0
     important_hosts = 0
@@ -179,6 +204,7 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
             important_hosts += 1
 
     stats["output_hosts"] = len(output)
+    stats["exact_ipv4_host_rules_omitted_from_hosts"] = len(ipv4_blocks)
     stats["hosts_omitted_by_exceptions"] = omitted_by_exception
     stats["hosts_kept_by_important_priority"] = important_hosts
     stats["exact_host_rules_projected"] = sum(
@@ -242,6 +268,15 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts([hyphenated])
     check("escaped hyphen in exact-host regex is decoded", hosts, ["cdn-edge.example.com"])
 
+    single_label = r"/^https?:\\/\\/(?:[^\\/?#@]+@)?ttp(?::[0-9]+)?(?:[\\/?#]|$)/"
+    hosts, _ = project_hosts([single_label])
+    check("single-label exact host regex projects to Hosts", hosts, ["ttp"])
+
+    ipv4_exact = r"/^https?:\\/\\/(?:[^\\/?#@]+@)?91\\.240\\.118\\.168(?::[0-9]+)?(?:[\\/?#]|$)/"
+    hosts, stats = project_hosts([ipv4_exact])
+    check("IPv4 exact-host regex is not emitted as a Hosts alias", hosts, [])
+    check("IPv4 exact-host omission is counted", stats["exact_ipv4_host_rules_omitted_from_hosts"], 1)
+
     domains, stats = project_domain_list([exact])
     check("exact-host regex is not widened into a domain suffix", domains, [])
     check("nonrepresentable exact-host rule is reported", stats["exact_host_block_rules_omitted"], 1)
@@ -287,7 +322,7 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])
 
-    print("Passed 18 domain projection semantic regression checks.")
+    print("Passed 21 domain projection semantic regression checks.")
     return 0
 
 
