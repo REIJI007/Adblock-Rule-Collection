@@ -5,6 +5,10 @@ on:
     - cron: '*/20 * * * *'
   workflow_dispatch:
 
+concurrency:
+  group: generate-adblock-domain
+  cancel-in-progress: false
+
 jobs:
   filter-rules:
     runs-on: ubuntu-latest
@@ -176,7 +180,9 @@ jobs:
           set -euo pipefail
           branch="main"
           git fetch origin "$branch"
-          if ! git rebase -X ours "origin/$branch"; then
+          echo "Working tree before rebase:"
+          git status --short --untracked-files=all
+          if ! git rebase --autostash -X ours "origin/$branch"; then
             git rebase --abort || true
             echo "::error::与远程分支同步失败，停止推送以避免覆盖远程提交。"
             exit 1
@@ -188,7 +194,9 @@ jobs:
           for attempt in 1 2 3 4 5; do
             echo "推送遇到并发更新；第 ${attempt} 次重新拉取远程分支并尝试变基。"
             git fetch origin "$branch"
-            if ! git rebase -X ours "origin/$branch"; then
+            echo "Working tree before rebase:"
+            git status --short --untracked-files=all
+            if ! git rebase --autostash -X ours "origin/$branch"; then
               git rebase --abort || true
               echo "::error::无法自动同步远程提交。"
               exit 1
