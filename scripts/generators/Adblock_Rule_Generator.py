@@ -16,6 +16,8 @@ import os
 import re
 import sys
 import tempfile
+import time
+import http.client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,6 +40,8 @@ REPORT_DEFAULT = "ADBLOCK_RULE_COLLECTION.semantic-report.json"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18
+FETCH_MAX_ATTEMPTS = 3
+FETCH_RETRY_BACKOFF_SECONDS = 3
 
 # 下列前缀属于广告过滤规则语法中的操作符或标记，例如元素隐藏、例外和 CSS 规则；它们不是普通说明注释，解析时必须按规则语法识别，不能直接丢弃。
 VALID_HASH_RULE_PREFIXES = (
@@ -886,11 +890,48 @@ def fetch_source(source: Source) -> tuple[Source, str]:
         source.url,
         headers={"User-Agent": "Adblock-Rule-Collection-SemanticCompiler/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
-        status = getattr(response, "status", 200)
-        if status < 200 or status >= 300:
-            raise CompilationError(f"HTTP status {status}")
-        data = response.read()
+    data: bytes | None = None
+
+    # 对 TLS 握手超时、连接中断和临时服务端错误进行有限重试；永久 HTTP 错误及内容解析错误仍立即失败。
+    for attempt in range(1, FETCH_MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+                status = getattr(response, "status", 200)
+                if status < 200 or status >= 300:
+                    raise CompilationError(f"HTTP status {status}")
+                data = response.read()
+            break
+        except urllib.error.HTTPError as error:
+            retryable = error.code in {408, 425, 429} or 500 <= error.code < 600
+            if not retryable:
+                raise CompilationError(f"HTTP status {error.code}") from error
+            last_error: BaseException = error
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            OSError,
+            http.client.HTTPException,
+        ) as error:
+            last_error = error
+
+        if attempt == FETCH_MAX_ATTEMPTS:
+            raise CompilationError(
+                f"upstream request failed after {FETCH_MAX_ATTEMPTS} attempts: "
+                f"{type(last_error).__name__}: {last_error}"
+            ) from last_error
+
+        delay = FETCH_RETRY_BACKOFF_SECONDS * (2 ** (attempt - 1))
+        print(
+            f"[FETCH RETRY] {source.url}: attempt {attempt}/{FETCH_MAX_ATTEMPTS} "
+            f"failed ({type(last_error).__name__}: {last_error}); retrying in {delay}s",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+
+    if data is None:
+        raise CompilationError("upstream request completed without response data")
+
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
