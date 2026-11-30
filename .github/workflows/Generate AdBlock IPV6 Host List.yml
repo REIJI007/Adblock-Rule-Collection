@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: adblock-publish-${{ github.event.pull_request.number || 'main' }}
+  group: generate-adblock-hosts-ipv6
   cancel-in-progress: false
 
 jobs:

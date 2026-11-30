@@ -6,7 +6,7 @@ on:
   workflow_dispatch:  # 允许手动触发工作流
 
 concurrency:
-  group: adblock-publish-${{ github.event.pull_request.number || 'main' }}
+  group: release-adblock-files
   cancel-in-progress: false
 
 jobs:

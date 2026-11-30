@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: adblock-publish-${{ github.event.pull_request.number || 'main' }}
+  group: generate-adblock-domain
   cancel-in-progress: false
 
 jobs:
