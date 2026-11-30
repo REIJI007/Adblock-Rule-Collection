@@ -210,12 +210,31 @@ jobs:
                       quote = char
                       current.append(char)
                   elif char == separator:
-                      if (
+                      # A dollar sign inside a slash-delimited regex is part of
+                      # the regex (for example, the end-of-string anchor). Only
+                      # split on dollars after the regex's unescaped closing slash.
+                      regex_start = (
+                          2 if current[:2] == ["@", "@"] else 0
+                      )
+                      open_regex = (
                           separator == "$"
-                          and current
-                          and current[0] == "/"
-                          and "".join(current).rfind("/") == 0
-                      ):
+                          and len(current) > regex_start
+                          and current[regex_start] == "/"
+                      )
+                      if open_regex:
+                          regex_escaped = False
+                          regex_closed = False
+                          for regex_char in current[regex_start + 1:]:
+                              if regex_escaped:
+                                  regex_escaped = False
+                              elif regex_char == "\\":
+                                  regex_escaped = True
+                              elif regex_char == "/":
+                                  regex_closed = True
+                                  break
+                          open_regex = not regex_closed
+
+                      if open_regex:
                           current.append(char)
                       else:
                           parts.append("".join(current).strip())
@@ -878,16 +897,28 @@ jobs:
                   "||example.com^$important",
               )
               # Only the exact regex emitted by exact_hostname_regex_rule is decoded.
+              exact_host_regex = (
+                  r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com"
+                  r"(?::[0-9]+)?(?:[\/?#]|$)/"
+              )
+              expect_accept(exact_host_regex, "|example.com^")
               expect_accept(
-                  r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/",
-                  "|example.com^",
+                  exact_host_regex + "$important",
+                  "|example.com^$important",
               )
               expect_accept(
-                  r"@@/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/",
+                  "@@" + exact_host_regex,
                   "@@|example.com^",
               )
               expect_reject(r"/^https?:\/\/.*example\.com/")
               expect_reject("||example.com^$script")
+
+              badfilter_rule = "@@" + exact_host_regex + "$badfilter"
+              is_badfilter, stripped_badfilter = extract_badfilter(badfilter_rule)
+              if not is_badfilter or stripped_badfilter != "@@" + exact_host_regex:
+                  raise AssertionError(
+                      "regex end anchors must not be mistaken for modifier delimiters"
+                  )
 
               hosts_recognized, hosts_rules, hosts_error = parse_hosts_as_adguard(
                   "0.0.0.0 example.com"
@@ -908,7 +939,7 @@ jobs:
                   "|example.com^",
                   allow_exact_anchor=True,
               )
-              print("DNS projection semantic regression tests: passed (11 cases)")
+              print("DNS projection semantic regression tests: passed (13 cases)")
 
           run_semantic_regression_tests()
 
