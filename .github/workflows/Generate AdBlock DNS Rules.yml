@@ -988,6 +988,9 @@ jobs:
           go-version: "1.26.4"
           cache: false
 
+      - name: Resolve and verify Go module dependencies
+        run: go mod download
+
       - name: Validate DNS output with AdGuard urlfilter
         run: |
           go run ./scripts/projections/validate_adguard_dns.go \
