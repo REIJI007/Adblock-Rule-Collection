@@ -67,18 +67,41 @@ async function main() {
             throw new Error(`AdGuard Filters Compiler produced no rules for ${name}.`);
         }
 
-        if (excludedCount > 0 || report.includes("INVALID RULES:")) {
-            const diff = await readFile(diffPath, "utf8").catch(() => "");
-            const sample = diff.split(/\r?\n/).filter(Boolean).slice(0, 16).join("\n");
+        // "Excluded rules" counts diff.txt LINES, not rules: every entry is a
+        // "! <reason>" comment followed by the original rule. Reasons are either
+        //   - "! Error: ..."               -> rule is invalid and dropped (fail)
+        //   - "! Rule "x" converted to: "y"" -> rule is kept, only respelled for
+        //     AdGuard (e.g. 3p -> third-party); this is not a rejection
+        //   - anything else                -> rule was dropped by exclusions (fail)
+        const diff = excludedCount > 0 ? await readFile(diffPath, "utf8").catch(() => "") : "";
+        const lines = diff.split(/\r?\n/).filter(Boolean);
+        const invalid = [];
+        const dropped = [];
+        let converted = 0;
+        for (let i = 0; i < lines.length; i += 1) {
+            const reason = lines[i];
+            if (!reason.startsWith("! ")) continue;
+            const rule = lines[i + 1] && !lines[i + 1].startsWith("! ") ? lines[i + 1] : "";
+            if (rule) i += 1;
+            if (reason.startsWith("! Error:")) invalid.push(reason);
+            else if (/^! Rule ".*" converted to: ".*"$/.test(reason)) converted += 1;
+            else dropped.push(`${reason}\n${rule}`);
+        }
+        if (excludedCount > 0 && lines.length === 0) {
+            throw new Error(`AdGuard Filters Compiler reported ${excludedCount} excluded lines for ${name}, but no diff was readable.`);
+        }
+
+        if (invalid.length > 0 || dropped.length > 0) {
+            const sample = [...invalid, ...dropped].slice(0, 16).join("\n");
             throw new Error(
-                `AdGuard Filters Compiler rejected ${excludedCount} rule entries in ${name}.\n`
-                + (sample || report.slice(0, 4000)),
+                `AdGuard Filters Compiler rejected ${invalid.length} invalid rule(s) `
+                + `and excluded ${dropped.length} rule(s) in ${name}.\n${sample}`,
             );
         }
 
         console.log(
             `${name}: AdGuard Filters Compiler accepted ${compiledCount} compiled lines; `
-            + "no excluded or invalid rules.",
+            + `no invalid or excluded rules (${converted} rule(s) only respelled to AdGuard syntax).`,
         );
     } finally {
         await rm(tempRoot, { recursive: true, force: true });

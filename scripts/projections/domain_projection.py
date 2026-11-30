@@ -17,7 +17,12 @@ from typing import Iterable
 _DOMAIN_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\Z", re.IGNORECASE)
 # Exact regex emitted by Adblock_Rule_Generator.exact_hostname_regex_rule().
 _EXACT_HOST_PREFIX = r"/^https?:\/\/(?:[^\/?#@]+@)?"
-_EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#]|$)/"
+_EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#].*)?$/"
+# Legacy template emitted before the AdGuard-compatible rewrite. AdGuard parses its
+# trailing "$)/" as a modifier list, so it is no longer emitted, but it is still
+# decoded so aggregates produced by an older generator keep projecting correctly.
+_LEGACY_EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#]|$)/"
+_EXACT_HOST_SUFFIXES = (_EXACT_HOST_SUFFIX, _LEGACY_EXACT_HOST_SUFFIX)
 
 
 @dataclass(frozen=True)
@@ -80,9 +85,10 @@ def _parse_pattern(body: str) -> tuple[str, str, str] | None:
         suffix = body[closing + 1 :]
         if suffix and not suffix.startswith("$"):
             return None
-        if not pattern.startswith(_EXACT_HOST_PREFIX) or not pattern.endswith(_EXACT_HOST_SUFFIX):
+        matched_suffix = next((s for s in _EXACT_HOST_SUFFIXES if pattern.endswith(s)), None)
+        if not pattern.startswith(_EXACT_HOST_PREFIX) or matched_suffix is None:
             return None
-        escaped_domain = pattern[len(_EXACT_HOST_PREFIX) : -len(_EXACT_HOST_SUFFIX)]
+        escaped_domain = pattern[len(_EXACT_HOST_PREFIX) : -len(matched_suffix)]
         domain = escaped_domain.replace(r"\.", ".").replace(r"\-", "-")
         normalized = canonical_domain(
             domain,
@@ -436,7 +442,7 @@ def run_self_tests() -> int:
         reference_stats["domains_kept_by_important_priority"] = important_kept
         return output, reference_stats
 
-    exact = r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/"
+    exact = r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"
     hosts, stats = project_hosts([exact])
     check("exact-host regex projects to Hosts", hosts, ["example.com"])
     check("exact-host projection is counted", stats["exact_host_rules_projected"], 1)
@@ -493,7 +499,7 @@ def run_self_tests() -> int:
 
     rules = [
         "||example.com^",
-        r"@@/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/",
+        r"@@/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/",
     ]
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])

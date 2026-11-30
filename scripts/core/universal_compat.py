@@ -54,6 +54,9 @@ def _basic_css_selector(selector: str) -> bool:
     selector = selector.strip()
     if not selector or any(ch in selector for ch in "{};\n\r"):
         return False
+    # "##^selector" 是 uBO 的 HTML 过滤语法（AdGuard 会改写为 $$，ABP 不支持），不是 CSS 选择器。
+    if selector.startswith("^"):
+        return False
     lowered = selector.lower()
     forbidden = (
         "+js(", ":has-text(", ":contains(", ":matches-", ":matches(",
@@ -127,11 +130,12 @@ def _find_slash_regex_end(body: str) -> int | None:
                 return index
             if not suffix.startswith("$"):
                 continue
-            tokens = suffix[1:].split(",")
-            if tokens and all(
-                re.fullmatch(r"~?[A-Za-z][A-Za-z0-9_-]*(?:=.*)?", token.strip()) is not None
-                for token in tokens
-            ):
+            # 只要求首个令牌形似修饰符名即可认定为正则结束：
+            # - 修饰符名可以数字开头（1p / 3p），否则整行会被误当成一个"大正则"放行；
+            # - 修饰符值本身可能含逗号（如 ipaddress=/.../ 里的 {2,3}），逐令牌全量校验
+            #   会让判定失败并同样退化成"整行即正则"。后续令牌交由修饰符白名单逐个拒绝。
+            first_token = suffix[1:].split(",", 1)[0].strip()
+            if re.fullmatch(r"~?[A-Za-z0-9][A-Za-z0-9_-]*(?:=.*)?", first_token):
                 return index
     return None
 
@@ -157,6 +161,20 @@ def _split_network_pattern(line: str) -> tuple[str, list[str]] | None:
     pattern, separator, tail = body.partition("$")
     modifiers = [part.strip() for part in tail.split(",")] if separator else []
     return pattern, modifiers
+
+
+def _has_inner_unescaped_dollar(regex_pattern: str) -> bool:
+    """正则体中是否存在未转义、且不在末尾的 "$"。"""
+    body = regex_pattern[1:-1]
+    escaped = False
+    for index, char in enumerate(body):
+        if escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif char == "$" and index != len(body) - 1:
+            return True
+    return False
 
 
 def _portable_regex(pattern: str) -> bool:
@@ -199,10 +217,18 @@ def universal_rule_error(raw_rule: str) -> str | None:
     pattern, modifiers = parsed
     if not pattern or any(ch.isspace() for ch in pattern):
         return "empty or whitespace-containing network-filter pattern"
+    # 与 AdGuard tsurlfilter 的 NetworkRule.isTooGeneral 对齐：无修饰符且模式短于 4 个字符的规则
+    # 会被 AdGuard 直接判为无效；这类规则（如上游断行残片 "ttp"）在其他引擎中也几乎必然误杀。
+    if not modifiers and len(pattern) < 4:
+        return "network-filter pattern is too general (shorter than 4 characters without modifiers)"
 
     if pattern.startswith("/") and pattern.endswith("/"):
         if not _portable_regex(pattern):
             return "regular expression uses syntax outside the conservative shared subset"
+        # 无修饰符时，AdGuard 会把正则体内最后一个未转义的非末尾 "$"（如 "(?:\\?|$)/"）
+        # 当成修饰符分隔符，整条规则失效；带修饰符时 AdGuard 取最后一个 "$"，不受影响。
+        if not modifiers and _has_inner_unescaped_dollar(pattern):
+            return "regex has an inner unescaped '$' that AdGuard parses as a modifier delimiter"
     elif pattern.startswith("/^"):
         return "regular expression is missing a trustworthy closing delimiter"
     elif any(ord(ch) < 32 for ch in pattern):

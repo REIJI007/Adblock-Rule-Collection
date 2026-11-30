@@ -153,6 +153,12 @@ jobs:
                   if len(result) > 253:
                       return None
 
+                  # 顶级标签全为数字的不是域名：典型是带前导零的点分 IPv4（如 45.229.55.03），
+                  # ipaddress 会因前导零拒绝解析而让它漏判成"域名"，但其八进制/十进制语义有歧义，
+                  # AdGuard Hostlist Compiler 的 Validate 也会将其移除。
+                  if ascii_labels[-1].isdigit():
+                      return None
+
                   try:
                       ipaddress.ip_address(result)
                       return None
@@ -493,10 +499,17 @@ jobs:
                   # shape; arbitrary URL regexes remain out of scope for DNS projection.
                   regex_body = pattern[1:-1]
                   exact_url_prefix = r"^https?:\/\/(?:[^\/?#@]+@)?"
-                  exact_url_suffix = r"(?::[0-9]+)?(?:[\/?#]|$)"
+                  # 现行模板 + 旧模板（旧模板末尾的 "$)" 会被 AdGuard 误判为修饰符，仅为兼容旧聚合文件保留解码）
+                  exact_url_suffixes = (
+                      r"(?::[0-9]+)?(?:[\/?#].*)?$",
+                      r"(?::[0-9]+)?(?:[\/?#]|$)",
+                  )
+                  exact_url_suffix = next(
+                      (s for s in exact_url_suffixes if regex_body.endswith(s)), None
+                  )
                   if (
                       regex_body.startswith(exact_url_prefix)
-                      and regex_body.endswith(exact_url_suffix)
+                      and exact_url_suffix is not None
                   ):
                       escaped_host = regex_body[
                           len(exact_url_prefix):-len(exact_url_suffix)
@@ -918,7 +931,7 @@ jobs:
               # Only the exact regex emitted by exact_hostname_regex_rule is decoded.
               exact_host_regex = (
                   r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com"
-                  r"(?::[0-9]+)?(?:[\/?#]|$)/"
+                  r"(?::[0-9]+)?(?:[\/?#].*)?$/"
               )
               expect_accept(exact_host_regex, "|example.com^")
               expect_accept(
@@ -929,7 +942,20 @@ jobs:
                   "@@" + exact_host_regex,
                   "@@|example.com^",
               )
+              # Legacy template from older aggregates is still decoded.
+              legacy_exact_host_regex = (
+                  r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com"
+                  r"(?::[0-9]+)?(?:[\/?#]|$)/"
+              )
+              expect_accept(legacy_exact_host_regex, "|example.com^")
+              expect_accept(
+                  "@@" + legacy_exact_host_regex,
+                  "@@|example.com^",
+              )
               expect_reject(r"/^https?:\/\/.*example\.com/")
+              # Dotted-numeric hosts with leading zeros are ambiguous IPv4, not domains.
+              expect_reject("||45.229.55.03^")
+              expect_reject("||0056.0151.0121.0114^")
               expect_reject("||example.com^$script")
 
               badfilter_rule = "@@" + exact_host_regex + "$badfilter"
