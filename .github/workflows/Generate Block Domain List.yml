@@ -38,6 +38,7 @@ jobs:
           import pytz
           import re
           import textwrap
+          from time import perf_counter
           from scripts.projections.domain_projection import project_domain_list
 
           dns_domain_regex = re.compile(
@@ -51,8 +52,13 @@ jobs:
               )
 
           def extract_domains(lines):
+              started = perf_counter()
               domains, stats = project_domain_list(lines)
-              print(f"Domain projection statistics: {stats}")
+              elapsed = perf_counter() - started
+              print(
+                  f"Domain projection statistics: {stats}; "
+                  f"elapsed={elapsed:.3f}s"
+              )
               return domains
 
           def run_regression_tests():
@@ -142,7 +148,11 @@ jobs:
 
               with open(output_file, 'w', encoding='utf-8') as f:
                   f.write(header + '\n\n')
-                  f.write('\n'.join(domains) + '\n')
+                  if domains:
+                      for domain in domains:
+                          f.write(domain + '\n')
+                  else:
+                      f.write('\n')
 
               print(f"Processed {input_file}. Total domains: {len(domains)}")
 
