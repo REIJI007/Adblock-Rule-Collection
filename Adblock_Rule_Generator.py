@@ -1884,7 +1884,7 @@ def run_regression_tests() -> None:
           [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
     check("single-label Hosts alias compiles as an exact URL host",
           compile_line("hosts", f"{zero_ipv4} ttp")[0],
-          [r"/^https?:\\/\\/(?:[^\\/?#@]+@)?ttp(?::[0-9]+)?(?:[\\/?#]|$)/"])
+          [exact_hostname_regex_rule("ttp", allow_single_label=True)])
     check("hexadecimal IPv4 Hosts alias is canonicalized",
           compile_line("hosts", f"{zero_ipv4} 0x5bf076a8")[0],
           [exact_hostname_regex_rule("91.240.118.168")])
