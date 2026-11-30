@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import time
 import random
 import re
 import time
@@ -294,10 +293,10 @@ def generate_hosts_file(input_file: str, output_file: str, title: str) -> tuple[
 
     destination = Path(output_file)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("w", encoding="utf-8", newline="\\n") as stream:
-        stream.write("\\n".join(header) + "\\n")
+    with destination.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write("\n".join(header) + "\n")
         for domain in domains:
-            stream.write(f"0.0.0.0 {domain}\\n")
+            stream.write(f"0.0.0.0 {domain}\n")
 
     print(f"{source.name}: IPv4 Hosts statistics: {stats}; elapsed={elapsed:.3f}s; output={destination}")
     return domains, stats
