@@ -268,11 +268,11 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts([hyphenated])
     check("escaped hyphen in exact-host regex is decoded", hosts, ["cdn-edge.example.com"])
 
-    single_label = r"/^https?:\\/\\/(?:[^\\/?#@]+@)?ttp(?::[0-9]+)?(?:[\\/?#]|$)/"
+    single_label = exact.replace(r"example\.com", "ttp")
     hosts, _ = project_hosts([single_label])
     check("single-label exact host regex projects to Hosts", hosts, ["ttp"])
 
-    ipv4_exact = r"/^https?:\\/\\/(?:[^\\/?#@]+@)?91\\.240\\.118\\.168(?::[0-9]+)?(?:[\\/?#]|$)/"
+    ipv4_exact = exact.replace(r"example\.com", r"91\.240\.118\.168")
     hosts, stats = project_hosts([ipv4_exact])
     check("IPv4 exact-host regex is not emitted as a Hosts alias", hosts, [])
     check("IPv4 exact-host omission is counted", stats["exact_ipv4_host_rules_omitted_from_hosts"], 1)
