@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Loss-aware projection of network hostname filters into Hosts/domain lists.
+"""将网络主机名过滤规则有损感知地投影为 Hosts / 域名列表。
 
-Only unconditional hostname rules, plus the important priority modifier, are
-projected. Rules with request-specific modifiers are deliberately excluded.
+只投影无附加条件的主机名规则（允许携带 important 优先级修饰符）；
+带有请求相关修饰符的规则会被有意排除。
 """
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ from dataclasses import dataclass
 from typing import Iterable
 
 _DOMAIN_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\Z", re.IGNORECASE)
-# Exact regex emitted by Adblock_Rule_Generator.exact_hostname_regex_rule().
+# 与 Adblock_Rule_Generator.exact_hostname_regex_rule() 输出完全一致的精确主机正则。
 _EXACT_HOST_PREFIX = r"/^https?:\/\/(?:[^\/?#@]+@)?"
 _EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#].*)?$/"
-# Legacy template emitted before the AdGuard-compatible rewrite. AdGuard parses its
-# trailing "$)/" as a modifier list, so it is no longer emitted, but it is still
-# decoded so aggregates produced by an older generator keep projecting correctly.
+# AdGuard 兼容改写之前使用的旧模板。AdGuard 会把其末尾的 "$)/" 解析为修饰符列表，
+# 因此生成器已不再输出该形式；但这里仍保留解码，以便旧版生成器产出的聚合文件
+# 依然能够被正确投影。
 _LEGACY_EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#]|$)/"
 _EXACT_HOST_SUFFIXES = (_EXACT_HOST_SUFFIX, _LEGACY_EXACT_HOST_SUFFIX)
 
@@ -28,14 +28,14 @@ _EXACT_HOST_SUFFIXES = (_EXACT_HOST_SUFFIX, _LEGACY_EXACT_HOST_SUFFIX)
 @dataclass(frozen=True)
 class DomainRule:
     domain: str
-    scope: str  # "subtree" or "exact"
+    scope: str  # "subtree"（含子域）或 "exact"（仅该主机）
     exception: bool
     important: bool
     badfilter: bool
 
     @property
     def key(self) -> tuple[str, str, bool, bool]:
-        """Identity of the rule that a $badfilter record disables."""
+        """返回被 $badfilter 记录禁用的目标规则的身份标识。"""
         return (self.domain, self.scope, self.exception, self.important)
 
 
@@ -76,7 +76,7 @@ def _is_ipv4_literal(value: str) -> bool:
 
 
 def _parse_pattern(body: str) -> tuple[str, str, str] | None:
-    """Return (domain, modifier_text, scope) for supported hostname patterns."""
+    """对受支持的主机名模式返回 (domain, modifier_text, scope)。"""
     if body.startswith("/"):
         closing = body.rfind("/")
         if closing <= 0:
@@ -176,19 +176,19 @@ def _active_rules(lines: Iterable[str]) -> tuple[list[DomainRule], dict[str, int
 
 
 def _domain_suffixes(domain: str) -> Iterable[str]:
-    """Yield a domain and each parent suffix, from most to least specific."""
+    """按由具体到宽泛的顺序，依次产出域名本身及其每一级父域后缀。"""
     labels = domain.split(".")
     for index in range(len(labels)):
         yield ".".join(labels[index:])
 
 
 def _has_ancestor_or_self(domain: str, indexed_domains: set[str]) -> bool:
-    """Check exact or parent-domain membership in O(number of labels)."""
+    """以 O(标签数) 的复杂度检查域名本身或其任一父域是否在集合中。"""
     return any(suffix in indexed_domains for suffix in _domain_suffixes(domain))
 
 
 def _build_descendant_parent_index(domains: Iterable[str]) -> set[str]:
-    """Index every proper parent of each domain for O(1) descendant checks."""
+    """为每个域名的所有真父域建立索引，以便 O(1) 判断是否存在子孙域名。"""
     parents: set[str] = set()
     for domain in domains:
         labels = domain.split(".")
@@ -198,17 +198,17 @@ def _build_descendant_parent_index(domains: Iterable[str]) -> set[str]:
 
 
 def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
-    """Project hostname rules to Hosts output using indexed suffix lookups.
+    """借助后缀索引查找，把主机名规则投影为 Hosts 输出。
 
-    The indexes keep rule evaluation proportional to domain depth rather than
-    rescanning every block and exception rule for every candidate hostname.
+    索引使规则判定的开销只与域名层级深度成正比，
+    而不必为每个候选主机名重新扫描全部拦截规则与例外规则。
     """
     active, stats = _active_rules(lines)
     blocks = [rule for rule in active if not rule.exception]
     exceptions = [rule for rule in active if rule.exception]
 
-    # A Hosts file maps names to addresses; it cannot block a URL whose
-    # canonical authority is itself an IPv4 literal.
+    # Hosts 文件只负责把名称映射到地址，无法拦截规范化主机部分
+    # 本身就是 IPv4 字面量的 URL。
     ipv4_blocks = {
         rule.domain for rule in blocks
         if rule.scope == "exact" and _is_ipv4_literal(rule.domain)
@@ -261,8 +261,8 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
             or _has_ancestor_or_self(host, important_exception_subtree)
         )
 
-        # Important exceptions always remain effective. Important blocks
-        # override ordinary exceptions, but do not override important ones.
+        # important 例外始终有效；important 拦截可以覆盖普通例外，
+        # 但不能覆盖 important 例外。
         if has_important_exception or (
             has_normal_exception and not has_important_block
         ):
@@ -284,12 +284,11 @@ def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
 
 
 def project_domain_list(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
-    """Project subtree rules without widening scopes, using indexed lookups.
+    """借助索引查找投影子树规则，且不扩大任何规则的作用范围。
 
-    Domain-list entries cover the candidate and all its descendants. Therefore
-    an overlapping exception can be either an ancestor or a descendant of the
-    candidate. Parent-suffix sets and descendant-parent indexes cover both
-    directions without scanning the complete exception list per candidate.
+    域名列表条目覆盖候选域名及其全部子孙域名，因此与之重叠的例外
+    既可能是候选域名的祖先，也可能是其子孙。父域后缀集合与子孙父域索引
+    分别覆盖这两个方向，无需为每个候选域名扫描完整的例外列表。
     """
     active, stats = _active_rules(lines)
     blocks = [rule for rule in active if not rule.exception]
@@ -336,8 +335,8 @@ def project_domain_list(lines: Iterable[str]) -> tuple[list[str], dict[str, int]
             or domain in important_exception_descendant_parents
         )
 
-        # Preserve the conservative projection rule: an exception anywhere
-        # inside or above the emitted suffix invalidates the broad domain entry.
+        # 保持保守投影原则：只要输出后缀的内部或上层存在任何例外，
+        # 这条覆盖范围较广的域名条目就作废。
         if has_important_exception_overlap or (
             has_normal_exception_overlap and not has_important_block
         ):
@@ -362,7 +361,7 @@ def run_self_tests() -> int:
             raise AssertionError(f"{name}: expected {expected!r}, got {actual!r}")
 
     def reference_project_hosts(lines):
-        """Original scan-based implementation retained as a test oracle."""
+        """保留原先基于全量扫描的实现，作为测试基准（oracle）。"""
         active, reference_stats = _active_rules(lines)
         blocks = [rule for rule in active if not rule.exception]
         exceptions = [rule for rule in active if rule.exception]
@@ -405,7 +404,7 @@ def run_self_tests() -> int:
         return output, reference_stats
 
     def reference_project_domain_list(lines):
-        """Original scan-based implementation retained as a test oracle."""
+        """保留原先基于全量扫描的实现，作为测试基准（oracle）。"""
         active, reference_stats = _active_rules(lines)
         blocks = [rule for rule in active if not rule.exception]
         exceptions = [rule for rule in active if rule.exception]
@@ -504,8 +503,8 @@ def run_self_tests() -> int:
     hosts, _ = project_hosts(rules)
     check("exact-host regex exception suppresses the exact Hosts entry", hosts, [])
 
-    # Deterministic differential test: indexed results and every statistic
-    # must match the previous scan-based semantics across mixed rule types.
+    # 确定性差分测试：在多种规则类型混合的输入上，索引实现的结果与每一项
+    # 统计数据都必须与原先基于扫描的语义完全一致。
     rng = random.Random(20261130)
     domain_pool = [
         "example.com",
@@ -557,8 +556,8 @@ def run_self_tests() -> int:
         (reference_domains, reference_domains_stats),
     )
 
-    # Scale regression: 12k candidates plus 6k exceptions. The former
-    # implementation performed repeated full-list scans for every candidate.
+    # 规模回归测试：1.2 万条候选规则加 6 千条例外。旧实现会为每个候选
+    # 规则反复扫描整个列表。
     scale_rules = []
     scale_count = 12000
     for index in range(scale_count):

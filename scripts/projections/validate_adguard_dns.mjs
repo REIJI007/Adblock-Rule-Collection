@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Validate AdGuard DNS filtering syntax with the official Hostlist Compiler.
+ * 使用官方 AdGuard Hostlist Compiler 校验 AdGuard DNS 过滤语法。
  *
- * The compiler's Validate transformation removes incompatible entries. This
- * adapter treats any removed or changed active input rule as a hard CI failure;
- * it does not run DNS queries or simulate hostname matching.
+ * 编译器的 Validate 转换会移除不兼容的条目。本适配器把任何被移除或被改写的
+ * 有效输入规则都视为 CI 硬性失败；它不会执行 DNS 查询，也不模拟主机名匹配。
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -68,7 +67,7 @@ async function main() {
         );
     }
     for (const file of files) {
-        // Sequential execution bounds memory use for the large Main and Lite lists.
+        // 逐个顺序执行，以限制处理大体量 Main / Lite 列表时的内存占用。
         // eslint-disable-next-line no-await-in-loop
         await validateFile(file);
     }

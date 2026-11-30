@@ -21,32 +21,55 @@
 | DOMAIN | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt) |
 
 
-## 项目结构
+## 项目架构
+
+```mermaid
+flowchart LR
+    SRC["上游订阅源<br/>scripts/config/upstream_sources.json"]
+
+    subgraph GEN["规则生成（每 20 分钟）"]
+        CORE["scripts/core<br/>来源读取 · 格式识别 · 兼容契约"]
+        G["Adblock_Rule_Generator.py<br/>Adblock_Rule_Generator_Lite.py"]
+        CORE --> G
+    end
+
+    SRC --> CORE
+    G --> ABP["ADBLOCK 聚合规则<br/>Main / Lite"]
+
+    subgraph PROJ["格式投影"]
+        DNS["DNS 转换<br/>（工作流内置）"]
+        DP["domain_projection.py"]
+    end
+
+    ABP --> DNS --> O1["DNS<br/>AdGuard DNS 语法"]
+    ABP --> DP
+    DP --> O2["Hosts / Hosts IPv6"]
+    DP --> O3["DOMAIN"]
+
+    ABP -. 校验 .-> V1["AdGuard Filters Compiler"]
+    O1 -. 校验 .-> V2["AdGuard Hostlist Compiler"]
+
+    ABP & O1 & O2 & O3 --> REL["仓库根目录订阅文件 · Release"]
+```
 
 ```text
 scripts/
-├── config/           # 上游订阅源配置
-│   └── upstream_sources.json
-├── generators/       # Main / Lite 规则生成器
-├── core/             # 共享编译、来源识别与来源配置读取模块
-└── projections/      # Hosts / DOMAIN 等格式投影模块
+├── config/
+│   └── upstream_sources.json          # 上游订阅源配置
+├── core/
+│   ├── upstream_sources.py            # 读取来源配置
+│   ├── upstream_source_classifier.py  # 识别上游内容格式
+│   └── universal_compat.py            # 跨引擎（AdGuard / uBlock Origin）共享语法兼容契约
+├── generators/
+│   ├── Adblock_Rule_Generator.py      # Main 规则生成器
+│   └── Adblock_Rule_Generator_Lite.py # Lite 规则生成器
+└── projections/
+    ├── domain_projection.py           # ABP → Hosts / DOMAIN 投影
+    ├── validate_adguard_filters.mjs   # 聚合 ABP 规则校验（AdGuard Filters Compiler）
+    └── validate_adguard_dns.mjs       # DNS 规则校验（AdGuard Hostlist Compiler）
 ```
 
-生成的订阅规则文件继续保留在仓库根目录，订阅 URL 无需改变。
-
-## DNS 规则的语义范围
-
-DNS 规则由 **Main / Lite 聚合 ABP 规则文件**投影生成，输入分别为 `ADBLOCK_RULE_COLLECTION.txt` 和 `ADBLOCK_RULE_COLLECTION_Lite.txt`，不会另行替换为 DNS 上游来源。该过程是有损、保守的语义投影：只输出能够可靠表达为主机名过滤的规则，不追求与浏览器网络过滤规则逐条等价。
-
-DNS 订阅采用 **AdGuard DNS filtering syntax**，不是通用 DNS 协议或任意 DNS 客户端都能直接使用的格式。请用于 AdGuard DNS、AdGuard Home、AdGuard 应用或明确兼容该语法的过滤引擎。
-
-转换边界：
-- `||example.com^` 映射为域名及其子域名规则；`@@||example.com^` 映射为对应的 DNS 例外规则。
-- Hosts 映射和本项目生成的严格 exact-host URL-authority 正则可投影为仅匹配该主机名的 DNS 规则。
-- 未锚定 ABP 文本、ABP 单竖线锚点、任意正则、路径级过滤、元素隐藏规则，以及依赖请求类型或页面上下文的修饰符，不会被猜测性地转换为 DNS 规则。
-- 每次生成都会附带转换审计报告：完整版 [audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS.audit.json)，精简版 [Lite audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json)。报告记录输入规模、输出规则数、去重数、拒绝率、拒绝原因和有限样本。CI 使用官方 [AdGuard Filters Compiler](https://github.com/AdguardTeam/FiltersCompiler) 校验 Main / Lite 聚合 ABP 规则，并使用官方 [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler) 的 `Validate` 转换校验 DNS 输出；若 DNS 校验会删除或改写任何活动规则，CI 即失败。该工作流不执行 DNS 查询或主机名匹配模拟。
-
-可在仓库 **Actions → Variables** 中设置 `DNS_MAX_REJECTION_RATIO`（0 到 1 之间的小数）作为拒绝率上限；未设置时只生成并记录审计数据，仍会阻止生成空规则列表。
+所有订阅文件均由 GitHub Actions 定时生成并保存在仓库根目录，订阅 URL 保持不变。修改生成器或投影模块的 PR 会自动运行语义回归测试。
 
 ## 规则来源
 

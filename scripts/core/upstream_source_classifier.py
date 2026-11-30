@@ -106,8 +106,8 @@ def classify_source_content(content: str) -> str:
     if not isinstance(content, str):
         raise SourceFormatDetectionError("upstream content must be text")
     if not content.strip():
-        # A genuinely empty feed has no active entries and needs no parser.
-        # The compiler records it as empty-noop; non-empty unknown content still fails closed.
+        # 真正为空的订阅源没有任何有效条目，无需解析器。
+        # 编译器会将其记录为 empty-noop；而非空且无法识别的内容仍按失败关闭处理。
         return "empty"
 
     lines = content.lstrip("\ufeff").splitlines()
