@@ -93,10 +93,15 @@ async function readPackage(runtimeRoot, profile) {
         entry = rootExport.import || rootExport.require || rootExport.default || entry;
     }
 
-    if (typeof entry !== "string" || !entry.startsWith("./")) {
+    if (typeof entry !== "string" || path.isAbsolute(entry)) {
         throw new Error(config.name + " package does not expose a supported runtime entrypoint.");
     }
-    return { packageDir, packageJson, entryPath: path.resolve(packageDir, entry) };
+    const entryPath = path.resolve(packageDir, entry);
+    const relativeEntry = path.relative(packageDir, entryPath);
+    if (!relativeEntry || relativeEntry === ".." || relativeEntry.startsWith(".." + path.sep)) {
+        throw new Error(config.name + " runtime entrypoint escapes its package directory.");
+    }
+    return { packageDir, packageJson, entryPath };
 }
 
 export async function verifyRuntime(runtimeRoot, expectedVersions = {}) {
