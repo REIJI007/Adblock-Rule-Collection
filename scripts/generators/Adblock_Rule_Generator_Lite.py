@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-# Support both `python -m ...` and direct execution from the repository root.
+# 同时支持 `python -m ...` 模块方式运行，以及在仓库根目录直接执行脚本。
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -221,8 +221,8 @@ def canonical_host_or_ipv4(value: str, *, allow_single_label: bool = False) -> s
     except ValueError:
         pass
 
-    # WHATWG URL host parsing accepts hexadecimal IPv4 numbers. Browsers
-    # serialize these hosts as dotted-decimal IPv4 before issuing the request.
+    # WHATWG URL 主机解析接受十六进制形式的 IPv4 数值；浏览器在发出请求前，
+    # 会把这类主机序列化为点分十进制 IPv4。
     if re.fullmatch(r"0[xX][0-9a-fA-F]{1,8}", value):
         try:
             number = int(value[2:], 16)
@@ -1148,7 +1148,7 @@ def expand_filter_preprocessor_universal(
     text: str,
     cache: dict[str, tuple[Source, str]],
 ) -> list[ExpandedLine]:
-    """Keep only source lines selected in every supported engine/profile."""
+    """仅保留在所有受支持的引擎/配置档中都被选中的来源行。"""
     per_profile = [
         expand_filter_preprocessor(source, text, profile, cache)
         for profile in UNIVERSAL_TARGETS
@@ -1275,7 +1275,7 @@ def compile_sources_with_metadata(
     *,
     require_metadata: bool = False,
 ) -> tuple[CompileState, dict[str, int], str | None]:
-    """Compile with source-scoped upstream exclusions; fail closed if required metadata is absent."""
+    """按来源作用域应用上游排除规则进行编译；缺少必需的元数据时按失败关闭（fail closed）处理。"""
     if require_metadata and not any(source.kind == "exclusions" for source, _ in fetched):
         raise CompilationError(
             "required source-exclusion metadata source was not fetched; refusing to compile without it"

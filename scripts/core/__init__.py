@@ -1,1 +1,1 @@
-"""Repository automation scripts."""
+"""仓库自动化脚本包。"""

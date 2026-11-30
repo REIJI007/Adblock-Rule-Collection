@@ -91,7 +91,7 @@ jobs:
               ]
 
               with output.open("w", encoding="utf-8") as stream:
-                  # Preserve the original two-newline header separator.
+                  # 保留原有的两个换行符作为头部分隔。
                   stream.write("\n".join(header) + "\n")
                   for domain in domains:
                       stream.write(f"0.0.0.0 {domain}\n")

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Validate one aggregated ABP filter with AdGuard Filters Compiler.
+ * 使用 AdGuard Filters Compiler 校验单个聚合 ABP 过滤器文件。
  *
- * Filters Compiler is a registry-oriented library, so this adapter creates a
- * temporary one-filter registry directory and calls its public compile() API.
- * No compiled output is published or copied back into the repository.
+ * Filters Compiler 是面向过滤器注册表的库，因此本适配器会创建一个只含单个过滤器的
+ * 临时注册表目录，并调用其公开的 compile() API。编译产物不会发布，也不会复制回仓库。
  */
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -42,9 +41,8 @@ async function main() {
             "utf8",
         );
 
-        // A null platformsPath runs the official rule compilation/validation
-        // stage without generating platform bundles or downloading optimization
-        // statistics.
+        // platformsPath 传 null 时，只运行官方的规则编译/校验阶段，
+        // 不生成各平台产物包，也不下载优化统计数据。
         await compile(
             filtersRoot,
             undefined,
@@ -67,12 +65,12 @@ async function main() {
             throw new Error(`AdGuard Filters Compiler produced no rules for ${name}.`);
         }
 
-        // "Excluded rules" counts diff.txt LINES, not rules: every entry is a
-        // "! <reason>" comment followed by the original rule. Reasons are either
-        //   - "! Error: ..."               -> rule is invalid and dropped (fail)
-        //   - "! Rule "x" converted to: "y"" -> rule is kept, only respelled for
-        //     AdGuard (e.g. 3p -> third-party); this is not a rejection
-        //   - anything else                -> rule was dropped by exclusions (fail)
+        // "Excluded rules" 统计的是 diff.txt 的行数而非规则数：每个条目由一行
+        // "! <原因>" 注释加上一行原始规则组成。原因分为三类：
+        //   - "! Error: ..."                 -> 规则无效并被丢弃（判定失败）
+        //   - "! Rule "x" converted to: "y"" -> 规则被保留，只是改写为 AdGuard 写法
+        //     （如 3p -> third-party），不属于拒绝
+        //   - 其他任何原因                   -> 规则被排除列表剔除（判定失败）
         const diff = excludedCount > 0 ? await readFile(diffPath, "utf8").catch(() => "") : "";
         const lines = diff.split(/\r?\n/).filter(Boolean);
         const invalid = [];

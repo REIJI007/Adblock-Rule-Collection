@@ -243,9 +243,8 @@ jobs:
                       quote = char
                       current.append(char)
                   elif char == separator:
-                      # A dollar sign inside a slash-delimited regex is part of
-                      # the regex (for example, the end-of-string anchor). Only
-                      # split on dollars after the regex's unescaped closing slash.
+                      # 斜杠包围的正则内部的美元符号属于正则本身（例如字符串结尾锚点），
+                      # 只有位于正则未转义的结束斜杠之后的美元符号才作为分隔符拆分。
                       regex_start = (
                           2 if current[:2] == ["@", "@"] else 0
                       )
@@ -476,8 +475,8 @@ jobs:
               exact_anchor = False
 
               if not pattern.startswith(("/", "|")) and "*" not in pattern:
-                  # An unanchored ABP text filter may match anywhere in a request URL.
-                  # It is not an exact hostname and must never be promoted to a DNS rule.
+                  # 未锚定的 ABP 文本过滤器可能匹配请求 URL 中的任意位置，
+                  # 它并不是精确主机名，绝不能被提升为 DNS 规则。
                   return None, (
                       "unanchored ABP text filters do not have hostname-only "
                       "semantics and cannot be projected to DNS"
@@ -502,9 +501,9 @@ jobs:
                   exact_anchor = True
 
               elif pattern.startswith("/") and pattern.endswith("/") and len(pattern) > 2:
-                  # The main compiler emits one deliberately narrow regex template for
-                  # domains-exact / Hosts inputs. Decode only that exact URL-authority
-                  # shape; arbitrary URL regexes remain out of scope for DNS projection.
+                  # 主编译器会为 domains-exact / Hosts 输入输出一种刻意收窄的正则模板。
+                  # 这里只解码这种精确的 URL authority 形式；任意 URL 正则仍不在
+                  # DNS 投影的处理范围内。
                   regex_body = pattern[1:-1]
                   exact_url_prefix = r"^https?:\/\/(?:[^\/?#@]+@)?"
                   # 现行模板 + 旧模板（旧模板末尾的 "$)" 会被 AdGuard 误判为修饰符，仅为兼容旧聚合文件保留解码）
@@ -906,7 +905,7 @@ jobs:
                   validated += 1
 
           def run_semantic_regression_tests():
-              """Golden tests for ABP-to-DNS semantic boundaries and safe projections."""
+              """ABP 到 DNS 语义边界与安全投影的黄金测试用例。"""
               def expect_accept(candidate, expected, *, allow_exact_anchor=False):
                   actual, error = parse_adguard_dns_rule(
                       candidate, allow_exact_anchor=allow_exact_anchor
@@ -925,18 +924,18 @@ jobs:
                           f"got {actual!r}, error={error!r}"
                       )
 
-              # ABP unanchored text can occur anywhere in the URL.
+              # 未锚定的 ABP 文本可能出现在 URL 的任意位置。
               expect_reject("example.com")
-              # A single ABP pipe anchors the request URL, not the DNS hostname.
+              # ABP 单竖线锚定的是请求 URL，而不是 DNS 主机名。
               expect_reject("|example.com^")
-              # Double-pipe domain anchoring has the intended root+subdomain scope.
+              # 双竖线域名锚点具有预期的“根域名 + 子域名”作用范围。
               expect_accept("||example.com^", "||example.com^")
               expect_accept("@@||example.com^", "@@||example.com^")
               expect_accept(
                   "||example.com^$important",
                   "||example.com^$important",
               )
-              # Only the exact regex emitted by exact_hostname_regex_rule is decoded.
+              # 只解码 exact_hostname_regex_rule 输出的精确正则。
               exact_host_regex = (
                   r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com"
                   r"(?::[0-9]+)?(?:[\/?#].*)?$/"
@@ -950,7 +949,7 @@ jobs:
                   "@@" + exact_host_regex,
                   "@@|example.com^",
               )
-              # Legacy template from older aggregates is still decoded.
+              # 旧版聚合文件中的旧模板仍可被解码。
               legacy_exact_host_regex = (
                   r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com"
                   r"(?::[0-9]+)?(?:[\/?#]|$)/"
@@ -961,7 +960,7 @@ jobs:
                   "@@|example.com^",
               )
               expect_reject(r"/^https?:\/\/.*example\.com/")
-              # Dotted-numeric hosts with leading zeros are ambiguous IPv4, not domains.
+              # 带前导零的点分数字主机是有歧义的 IPv4，而不是域名。
               expect_reject("||45.229.55.03^")
               expect_reject("||0056.0151.0121.0114^")
               expect_reject("||example.com^$script")
@@ -985,8 +984,8 @@ jobs:
                       "Hosts mappings must remain exact-host DNS projections"
                   )
 
-              # Exact anchors are accepted only when validating already-generated
-              # AdGuard DNS output, not when interpreting an ABP input line.
+              # 精确锚点只在校验已生成的 AdGuard DNS 输出时接受，
+              # 解析 ABP 输入行时不接受。
               expect_accept(
                   "|example.com^",
                   "|example.com^",
