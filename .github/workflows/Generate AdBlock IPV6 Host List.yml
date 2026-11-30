@@ -44,7 +44,7 @@ jobs:
           from pathlib import Path
           from datetime import datetime, timezone, timedelta
           from time import perf_counter
-          from scripts.projections.domain_projection import project_hosts
+          from scripts.projections.HOST_ipv6_projection import project_ipv6_hosts
 
           SOURCES = [
               ("ADBLOCK_RULE_COLLECTION.txt",
@@ -60,7 +60,7 @@ jobs:
               with path.open(
                   "r", encoding="utf-8-sig", errors="replace"
               ) as lines:
-                  domains, stats = project_hosts(lines)
+                  domains, stats = project_ipv6_hosts(lines)
               elapsed = perf_counter() - started
               print(
                   f"{path.name}: semantic projection statistics: {stats}; "

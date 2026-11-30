@@ -39,7 +39,7 @@ jobs:
           import re
           import textwrap
           from time import perf_counter
-          from scripts.projections.domain_projection import project_domain_list
+          from scripts.projections.Domain_projection import project_domain_list
 
           dns_domain_regex = re.compile(
               r'^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,}$'
