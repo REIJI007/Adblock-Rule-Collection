@@ -252,7 +252,7 @@ def exact_hostname_regex_rule(
     body = (
         r"^https?:\/\/(?:[^\/?#@]+@)?"
         + escaped
-        + r"(?::[0-9]+)?(?:[\/?#]|$)"
+        + r"(?::[0-9]+)?(?:[\/?#].*)?$"
     )
     return ("@@" if exception else "") + "/" + body + "/"
 
@@ -479,7 +479,7 @@ def compile_dns_hostname_regex(regex_body: str, *, exception: bool = False) -> s
     url_pattern = (
         r"^https?:\/\/(?:[^\/?#@]+@)?(?:"
         + inner
-        + r")(?::[0-9]+)?(?:[\/?#]|$)"
+        + r")(?::[0-9]+)?(?:[\/?#].*)?$"
     )
     return ("@@" if exception else "") + "/" + url_pattern + "/"
 
@@ -535,9 +535,9 @@ def compile_dns_rule(line: str) -> str:
                     if regex_body.endswith("$"):
                         inner = regex_body[1:-1]
                         boundary = (
-                            r"(?:[\/?#]|$)"
+                            r"(?:[\/?#].*)?$"
                             if ":" in inner
-                            else r"(?::[0-9]+)?(?:[\/?#]|$)"
+                            else r"(?::[0-9]+)?(?:[\/?#].*)?$"
                         )
                         url_scoped_body = (
                             r"^https?:\/\/(?:[^\/?#@]+@)?"
@@ -1580,6 +1580,18 @@ def run_regression_tests() -> None:
           universal_rule_error("example.com##+js(example-scriptlet)") is not None, True)
     check("universal rejects procedural/extended cosmetic syntax",
           universal_rule_error("example.com#?#div:has-text(ad)") is not None, True)
+    check("universal rejects 1p/strict1p rules instead of treating the whole line as a regex",
+          universal_rule_error(r"/^https?:\/\/[^\/]+\/_fd$/$xhr,1p,strict1p,header=X-Request-Id:/^[a-f0-9]{8}$/") is not None, True)
+    check("universal rejects modifier values containing commas instead of swallowing them into the regex",
+          universal_rule_error(r"/\/_static\/[a-z0-9]{12}\.js$/$script,match-case,ipaddress=/^1\.\d{2,3}$/") is not None, True)
+    check("universal rejects too-general short patterns (AdGuard isTooGeneral)",
+          universal_rule_error("ttp") is not None, True)
+    check("universal accepts the AdGuard-compatible exact-host regex template",
+          universal_rule_error(exact_hostname_regex_rule("ads.example.com")), None)
+    check("universal rejects regexes with a non-terminal unescaped $ that AdGuard misparses as modifiers",
+          universal_rule_error(r"/^https?:\/\/cdn\.example\.com\/[^?]*\.jar(?:\?|$)/") is not None, True)
+    check("universal rejects uBO HTML filtering (##^)",
+          universal_rule_error("example.com##^script.ad") is not None, True)
     check("universal rejects engine-specific redirect modifiers",
           universal_rule_error("||ads.example.com^$redirect=empty") is not None, True)
 
@@ -1885,9 +1897,9 @@ def run_regression_tests() -> None:
     check("localhost host entry is not emitted as an ad block", compile_line("hosts", f"{zero_ipv4} localhost")[0], [])
     check("mixed hosts mapping skips localhost but retains the block alias",
           compile_line("hosts", f"{zero_ipv4} localhost ads.example.com")[0],
-          [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
+          [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"])
     check("host record preserves exact-host scope", compile_line("hosts", f"{zero_ipv4} Ads.Example.com")[0],
-          [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
+          [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"])
     check("single-label Hosts alias compiles as an exact URL host",
           compile_line("hosts", f"{zero_ipv4} ttp")[0],
           [exact_hostname_regex_rule("ttp", allow_single_label=True)])
@@ -1912,7 +1924,7 @@ def run_regression_tests() -> None:
           compile_line("dns", ".3.n.2.1.l50.js")[0],
           ["||*.3.n.2.1.l50.js^"])
     check("DNS inline comment is ignored", compile_line("dns", "example.com # source note")[0],
-          [r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
+          [r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#].*)?$/"])
     check("Adblock-compatible DNS exception end-anchor rule is preserved verbatim",
           compile_line("dns", "@@||example.com^|")[0],
           ["@@||example.com^|"])
@@ -1923,7 +1935,7 @@ def run_regression_tests() -> None:
           [".example.com^"])
     check("anchored DNS hostname regex compiles to URL authority regex",
           compile_line("dns", "/^(?:\\w+\\.)*minepi\\.com$/")[0],
-          [r"/^https?:\/\/(?:[^\/?#@]+@)?(?:(?:\w+\.)*minepi\.com)(?::[0-9]+)?(?:[\/?#]|$)/"])
+          [r"/^https?:\/\/(?:[^\/?#@]+@)?(?:(?:\w+\.)*minepi\.com)(?::[0-9]+)?(?:[\/?#].*)?$/"])
     check("DNS IPv4 address regex is URL-scoped",
           compile_line("dns", f"/^{test_ipv4_regex}:/")[0],
           [r"/^https?:\/\/(?:[^\/?#@]+@)?" + test_ipv4_regex + r":/"])
@@ -1973,7 +1985,7 @@ def run_regression_tests() -> None:
           [r"/https?:\/\/example\.com\/path#frag/"])
     check("DNS hostname regex with nested groups is URL-scoped",
           compile_line("dns", r"/^(mon|tue|wed|thu|fri|sat|sun)\d{1,2}\.\w{2}\d{1,6}\w{4}\.com$/")[0],
-          [r"/^https?:\/\/(?:[^\/?#@]+@)?(mon|tue|wed|thu|fri|sat|sun)\d{1,2}\.\w{2}\d{1,6}\w{4}\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
+          [r"/^https?:\/\/(?:[^\/?#@]+@)?(mon|tue|wed|thu|fri|sat|sun)\d{1,2}\.\w{2}\d{1,6}\w{4}\.com(?::[0-9]+)?(?:[\/?#].*)?$/"])
     check("Adblock badfilter remains explicit", compile_line("adblock", "||Ads.Example.com^$badfilter")[0],
           ["||ads.example.com^$badfilter"])
     check("cosmetic rules are retained", compile_line("adblock", "example.com##.ad")[0],
