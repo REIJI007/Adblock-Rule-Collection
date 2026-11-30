@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: generate-adblock-hosts-ipv4
+  group: adblock-publish-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +33,8 @@ jobs:
         run: |
           set -euo pipefail
           branch="${GITHUB_REF_NAME}"
+          echo "Working tree before remote synchronization:"
+          git status --short
           git fetch origin "$branch"
           git pull --rebase origin "$branch"
 
@@ -176,7 +178,7 @@ jobs:
           set -euo pipefail
           branch="${GITHUB_REF_NAME}"
           git fetch origin "$branch"
-          if ! git rebase -X ours "origin/$branch"; then
+          if ! git rebase --autostash -X ours "origin/$branch"; then
             git rebase --abort || true
             echo "::error::与远程分支同步失败，停止推送以避免覆盖远程提交。"
             exit 1
@@ -188,7 +190,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             echo "推送遇到并发更新；第 ${attempt} 次重新拉取远程分支并尝试变基。"
             git fetch origin "$branch"
-            if ! git rebase -X ours "origin/$branch"; then
+            if ! git rebase --autostash -X ours "origin/$branch"; then
               git rebase --abort || true
               echo "::error::无法自动同步远程提交。"
               exit 1
