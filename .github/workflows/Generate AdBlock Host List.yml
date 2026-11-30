@@ -2,6 +2,13 @@ name: Generate AdBlock Host List
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/HOST_projection.py"
+      - "scripts/projections/_projection_common.py"
+      - ".github/workflows/Generate AdBlock Host List.yml"
   schedule:
     - cron: '*/20 * * * *'
   push:
@@ -31,6 +38,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 同步远程分支
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -129,6 +137,7 @@ jobs:
           PY
 
       - name: Commit and safely push changes
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
