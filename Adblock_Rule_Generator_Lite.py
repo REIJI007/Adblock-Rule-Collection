@@ -209,18 +209,37 @@ def is_comment_or_header(line: str) -> bool:
     return False
 
 def canonical_host_or_ipv4(value: str, *, allow_single_label: bool = False) -> str | None:
-    """先尝试按 IPv4 地址解析并规范化，再按主机名规则验证和规范化输入。该函数用于处理网络过滤规则中的主机部分；无法安全识别的值返回 None，交由调用方决定是否保留原文或报错。"""
+    """先规范化标准或 WHATWG URL 形式的 IPv4 主机，再验证 DNS 主机名。"""
     try:
         address = ipaddress.ip_address(value)
-        if address.version == 4:
-            return str(address)
-        return None
+        return str(address) if address.version == 4 else None
     except ValueError:
-        return canonical_hostname(value, allow_single_label=allow_single_label)
+        pass
 
-def exact_hostname_regex_rule(hostname: str, *, exception: bool = False) -> str:
-    """把经过验证的主机名或 IPv4 地址转成 AdGuard 斜杠分隔正则，并限定匹配 HTTP(S) URL 的 authority 主机部分。规则同时处理可选用户信息、端口和主机边界；exception=True 时生成 @@ 例外规则，且不会扩展到其他子域。"""
-    domain = canonical_host_or_ipv4(hostname)
+    # WHATWG URL host parsing accepts hexadecimal IPv4 numbers. Browsers
+    # serialize these hosts as dotted-decimal IPv4 before issuing the request.
+    if re.fullmatch(r"0[xX][0-9a-fA-F]{1,8}", value):
+        try:
+            number = int(value[2:], 16)
+            if number <= 0xFFFFFFFF:
+                return str(ipaddress.IPv4Address(number))
+        except (ValueError, ipaddress.AddressValueError):
+            return None
+
+    return canonical_hostname(value, allow_single_label=allow_single_label)
+
+
+def exact_hostname_regex_rule(
+    hostname: str,
+    *,
+    exception: bool = False,
+    allow_single_label: bool = False,
+) -> str:
+    """把主机名或 IPv4 转成仅匹配 HTTP(S) URL authority 的正则。"""
+    domain = canonical_host_or_ipv4(
+        hostname,
+        allow_single_label=allow_single_label,
+    )
     if not domain:
         raise CompilationError(f"invalid exact hostname: {hostname!r}")
     escaped = re.escape(domain)
@@ -694,13 +713,18 @@ def compile_hosts_line(line: str, *, category: str = "hosts") -> tuple[list[str]
     output: list[str] = []
     ignored_system_alias = False
     for original_host in parts[1:]:
-        hostname = canonical_hostname(original_host)
+        hostname = canonical_host_or_ipv4(
+            original_host,
+            allow_single_label=True,
+        )
         if not hostname:
             raise CompilationError(f"invalid hosts alias: {original_host}")
         if hostname in SYSTEM_HOST_ALIASES:
             ignored_system_alias = True
             continue
-        output.append(exact_hostname_regex_rule(hostname))
+        output.append(
+            exact_hostname_regex_rule(hostname, allow_single_label=True)
+        )
 
     if ignored_system_alias and not output:
         return [], "system-host-mapping"
@@ -1859,6 +1883,12 @@ def run_regression_tests() -> None:
           [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
     check("host record preserves exact-host scope", compile_line("hosts", f"{zero_ipv4} Ads.Example.com")[0],
           [r"/^https?:\/\/(?:[^\/?#@]+@)?ads\.example\.com(?::[0-9]+)?(?:[\/?#]|$)/"])
+    check("single-label Hosts alias compiles as an exact URL host",
+          compile_line("hosts", f"{zero_ipv4} ttp")[0],
+          [exact_hostname_regex_rule("ttp", allow_single_label=True)])
+    check("hexadecimal IPv4 Hosts alias is canonicalized",
+          compile_line("hosts", f"{zero_ipv4} 0x5bf076a8")[0],
+          [exact_hostname_regex_rule("91.240.118.168")])
     check("domain-only preserves subtree scope", compile_line("domains", "Ads.Example.com")[0],
           ["||ads.example.com^"])
     check("DNS subtree rule is preserved verbatim", compile_line("dns", "||Ads.Example.com^")[0],
