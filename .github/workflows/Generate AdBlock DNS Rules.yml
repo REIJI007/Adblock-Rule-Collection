@@ -450,8 +450,8 @@ jobs:
                   # domains-exact / Hosts inputs. Decode only that exact URL-authority
                   # shape; arbitrary URL regexes remain out of scope for DNS projection.
                   regex_body = pattern[1:-1]
-                  exact_url_prefix = r"^https?:\\/\\/(?:[^\\/?#@]+@)?"
-                  exact_url_suffix = r"(?::[0-9]+)?(?:[\\/?#]|$)"
+                  exact_url_prefix = r"^https?:\/\/(?:[^\/?#@]+@)?"
+                  exact_url_suffix = r"(?::[0-9]+)?(?:[\/?#]|$)"
                   if (
                       regex_body.startswith(exact_url_prefix)
                       and regex_body.endswith(exact_url_suffix)
@@ -459,9 +459,9 @@ jobs:
                       escaped_host = regex_body[
                           len(exact_url_prefix):-len(exact_url_suffix)
                       ]
-                      if not re.fullmatch(r"(?:[A-Za-z0-9-]|\\\\\\.)+", escaped_host):
+                      if not re.fullmatch(r"(?:[A-Za-z0-9-]|\\\.)+", escaped_host):
                           return None, "unsupported hostname encoding in exact-host URL regex"
-                      exact_host = canonical_domain(escaped_host.replace(r"\\.", "."))
+                      exact_host = canonical_domain(escaped_host.replace(r"\.", "."))
                       if not exact_host:
                           return None, "invalid hostname in exact-host URL regex"
                       normalized = f"{allow_prefix}|{exact_host}^"
@@ -875,14 +875,14 @@ jobs:
               )
               # Only the exact regex emitted by exact_hostname_regex_rule is decoded.
               expect_accept(
-                  r"/^https?:\\/\\/(?:[^\\/?#@]+@)?example\\.com(?::[0-9]+)?(?:[\\/?#]|$)/",
+                  r"/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/",
                   "|example.com^",
               )
               expect_accept(
-                  r"@@/^https?:\\/\\/(?:[^\\/?#@]+@)?example\\.com(?::[0-9]+)?(?:[\\/?#]|$)/",
+                  r"@@/^https?:\/\/(?:[^\/?#@]+@)?example\.com(?::[0-9]+)?(?:[\/?#]|$)/",
                   "@@|example.com^",
               )
-              expect_reject(r"/^https?:\\/\\/.*example\\.com/")
+              expect_reject(r"/^https?:\/\/.*example\.com/")
               expect_reject("||example.com^$script")
 
               hosts_recognized, hosts_rules, hosts_error = parse_hosts_as_adguard(
