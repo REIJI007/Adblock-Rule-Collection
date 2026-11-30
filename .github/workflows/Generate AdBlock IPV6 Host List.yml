@@ -1,0 +1,186 @@
+name: Generate AdBlock IPv6 Host List
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/HOST_ipv6_projection.py"
+      - "scripts/projections/HOST_projection.py"
+      - "scripts/projections/_projection_common.py"
+      - ".github/workflows/Generate AdBlock IPV6 Host List.yml"
+  schedule:
+    - cron: '*/20 * * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/HOST_ipv6_projection.py"
+      - "scripts/projections/HOST_projection.py"
+      - "scripts/projections/_projection_common.py"
+      - ".github/workflows/Generate AdBlock IPV6 Host List.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-adblock-hosts-ipv6
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 同步远程分支
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="${GITHUB_REF_NAME}"
+          git fetch origin "$branch"
+          git pull --rebase origin "$branch"
+
+      - name: Generate Main IPv6 Hosts
+        id: main_hosts_ipv6
+        continue-on-error: true
+        run: |
+          python -m scripts.projections.HOST_ipv6_projection \
+            --input-file ADBLOCK_RULE_COLLECTION.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+            --title Adblock-Rule-Collection-Host-IPV6
+
+      - name: Generate Lite IPv6 Hosts
+        id: lite_hosts_ipv6
+        continue-on-error: true
+        run: |
+          python -m scripts.projections.HOST_ipv6_projection \
+            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt \
+            --title Adblock-Rule-Collection-Host-IPV6-Lite
+
+      - name: Require both IPv6 Hosts projections to succeed
+        if: always()
+        env:
+          MAIN_IPV6_OUTCOME: ${{ steps.main_hosts_ipv6.outcome }}
+          LITE_IPV6_OUTCOME: ${{ steps.lite_hosts_ipv6.outcome }}
+        run: |
+          if [[ "$MAIN_IPV6_OUTCOME" != "success" || "$LITE_IPV6_OUTCOME" != "success" ]]; then
+            echo "::error::Main and Lite IPv6 Hosts projections must both succeed before publishing."
+            exit 1
+          fi
+
+      - name: Validate generated files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = {
+              "ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt":
+                  "#Title: Adblock-Rule-Collection-Host-IPV6",
+              "ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt":
+                  "#Title: Adblock-Rule-Collection-Host-IPV6-Lite",
+          }
+
+          for name, expected_title in files.items():
+              path = Path(name)
+              if not path.is_file():
+                  raise SystemExit(f"Output missing: {name}")
+
+              with path.open("r", encoding="utf-8") as stream:
+                  first_line = stream.readline().rstrip("\r\n")
+                  if first_line != expected_title:
+                      raise SystemExit(
+                          f"Unexpected title in {name}: "
+                          f"{first_line if first_line else '<empty file>'}"
+                      )
+
+                  rule_count_seen = False
+                  expecting_blank_separator = False
+                  for line_number, raw_line in enumerate(stream, start=2):
+                      line = raw_line.rstrip("\r\n")
+
+                      if expecting_blank_separator:
+                          if line != "":
+                              raise SystemExit(
+                                  f"Missing blank line between header and rules: {name}"
+                              )
+                          expecting_blank_separator = False
+                          continue
+
+                      if line.startswith("#RuleCount: "):
+                          rule_count_seen = True
+                          expecting_blank_separator = True
+                          continue
+
+                      if not line or line.startswith("#"):
+                          continue
+
+                      if not re.fullmatch(r":: [a-z0-9.-]+", line):
+                          raise SystemExit(
+                              f"Invalid Hosts line in {name}:{line_number}: {line}"
+                          )
+
+                  if not rule_count_seen or expecting_blank_separator:
+                      raise SystemExit(
+                          f"Missing or incomplete RuleCount header in {name}"
+                      )
+
+              print(f"Validated: {name}")
+          PY
+
+      - name: Commit and safely push changes
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+                  ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Update IPv6 Hosts lists"
+          set -euo pipefail
+          branch="${GITHUB_REF_NAME}"
+          git fetch origin "$branch"
+          echo "Working tree before rebase:"
+          git status --short --untracked-files=all
+          if ! git rebase --autostash -X ours "origin/$branch"; then
+            git rebase --abort || true
+            echo "::error::与远程分支同步失败，停止推送以避免覆盖远程提交。"
+            exit 1
+          fi
+          if git push origin "HEAD:$branch"; then
+            echo "Push successful."
+            exit 0
+          fi
+          for attempt in 1 2 3 4 5; do
+            echo "推送遇到并发更新；第 ${attempt} 次重新拉取远程分支并尝试变基。"
+            git fetch origin "$branch"
+            echo "Working tree before rebase:"
+            git status --short --untracked-files=all
+            if ! git rebase --autostash -X ours "origin/$branch"; then
+              git rebase --abort || true
+              echo "::error::无法自动同步远程提交。"
+              exit 1
+            fi
+            if git push origin "HEAD:$branch"; then
+              echo "Push successful."
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "::error::多次尝试后仍无法推送。"
+          exit 1
