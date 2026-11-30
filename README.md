@@ -44,7 +44,7 @@ DNS 订阅采用 **AdGuard DNS filtering syntax**，不是通用 DNS 协议或�
 - `||example.com^` 映射为域名及其子域名规则；`@@||example.com^` 映射为对应的 DNS 例外规则。
 - Hosts 映射和本项目生成的严格 exact-host URL-authority 正则可投影为仅匹配该主机名的 DNS 规则。
 - 未锚定 ABP 文本、ABP 单竖线锚点、任意正则、路径级过滤、元素隐藏规则，以及依赖请求类型或页面上下文的修饰符，不会被猜测性地转换为 DNS 规则。
-- 每次生成都会附带转换审计报告：完整版 [audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS.audit.json)，精简版 [Lite audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json)。报告记录输入规模、输出规则数、去重数、拒绝率、拒绝原因和有限样本。生成结果还会交由独立的 AdGuard `urlfilter` 解析器验证，并运行根域 / 子域 / 精确主机名匹配用例。
+- 每次生成都会附带转换审计报告：完整版 [audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS.audit.json)，精简版 [Lite audit JSON](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS_Lite.audit.json)。报告记录输入规模、输出规则数、去重数、拒绝率、拒绝原因和有限样本。CI 使用官方 [AdGuard Filters Compiler](https://github.com/AdguardTeam/FiltersCompiler) 校验 Main / Lite 聚合 ABP 规则，并使用官方 [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler) 的 `Validate` 转换校验 DNS 输出；若 DNS 校验会删除或改写任何活动规则，CI 即失败。该工作流不执行 DNS 查询或主机名匹配模拟。
 
 可在仓库 **Actions → Variables** 中设置 `DNS_MAX_REJECTION_RATIO`（0 到 1 之间的小数）作为拒绝率上限；未设置时只生成并记录审计数据，仍会阻止生成空规则列表。
 
