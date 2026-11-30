@@ -55,12 +55,8 @@ jobs:
         with:
           node-version: "22.23.5"
 
-      - name: Install latest AdGuard compilers
-        run: |
-          npm install --no-save --package-lock=false --no-audit --no-fund \
-            @adguard/filters-compiler@latest \
-            @adguard/hostlist-compiler@latest
-          node -e 'for (const name of ["@adguard/filters-compiler", "@adguard/hostlist-compiler"]) { const version = require("./node_modules/" + name + "/package.json").version; console.log(name + "@" + version); }'
+      - name: Prepare AdGuard compiler runtime (latest with offline fallback)
+        run: node scripts/tooling/adguard_compilers/prepare.mjs --github-env "$GITHUB_ENV"
 
       - name: Validate Main ABP aggregate with AdGuard Filters Compiler
         run: |

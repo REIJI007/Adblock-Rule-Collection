@@ -7,7 +7,19 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import HostlistCompiler from "@adguard/hostlist-compiler";
+import { pathToFileURL } from "node:url";
+
+async function loadHostlistCompiler() {
+    const modulePath = process.env.ADGUARD_HOSTLIST_COMPILER_MODULE;
+    const loaded = modulePath
+        ? await import(pathToFileURL(modulePath).href)
+        : await import("@adguard/hostlist-compiler");
+    const compiler = loaded.default || loaded.HostlistCompiler;
+    if (typeof compiler !== "function") {
+        throw new Error("AdGuard Hostlist Compiler does not expose its expected API.");
+    }
+    return compiler;
+}
 
 function activeRules(text) {
     return text
@@ -16,7 +28,7 @@ function activeRules(text) {
         .filter((line) => line && !line.startsWith("!") && !line.startsWith("#"));
 }
 
-async function validateFile(inputPath) {
+async function validateFile(inputPath, HostlistCompiler) {
     const absoluteInput = path.resolve(inputPath);
     const input = await readFile(absoluteInput, "utf8");
     const before = activeRules(input);
@@ -60,6 +72,7 @@ async function validateFile(inputPath) {
 }
 
 async function main() {
+    const HostlistCompiler = await loadHostlistCompiler();
     const files = process.argv.slice(2);
     if (files.length === 0) {
         throw new Error(
@@ -69,7 +82,7 @@ async function main() {
     for (const file of files) {
         // 逐个顺序执行，以限制处理大体量 Main / Lite 列表时的内存占用。
         // eslint-disable-next-line no-await-in-loop
-        await validateFile(file);
+        await validateFile(file, HostlistCompiler);
     }
 }
 

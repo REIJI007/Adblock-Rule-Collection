@@ -10,6 +10,12 @@
   <img src="https://img.shields.io/github/issues/REIJI007/Adblock-Rule-Collection?style=flat-square" alt="Issues">
 </p>
 
+## 编译器运行时
+
+项目使用官方 AdGuard Filters Compiler 和 AdGuard Hostlist Compiler 执行 ABP 与 DNS 规则语义校验。每次工作流调用都会检查 npm 的 `latest` dist-tag，优先使用通过 API 检查的最新版本；当 npm registry 或包下载不可用时，则验证并使用仓库内置的完整运行时快照（包含生产依赖）。
+
+内置快照及第三方许可证位于 `vendor/adguard-compilers/`。GitHub Actions 每周检查并通过 PR 提议更新快照。上游仓库或 npm registry 暂时不可用时，已内置的版本仍可离线执行；但离线期间无法获知或取得尚未内置的新版本。
+
 ## 订阅地址
 
 | 类型 | 完整版 | 精简版 |

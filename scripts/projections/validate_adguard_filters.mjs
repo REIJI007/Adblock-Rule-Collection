@@ -8,9 +8,17 @@
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { compile } from "@adguard/filters-compiler";
+import { pathToFileURL } from "node:url";
+
+async function loadFiltersCompiler() {
+    const modulePath = process.env.ADGUARD_FILTERS_COMPILER_MODULE;
+    return modulePath
+        ? import(pathToFileURL(modulePath).href)
+        : import("@adguard/filters-compiler");
+}
 
 async function main() {
+    const { compile } = await loadFiltersCompiler();
     const inputPath = process.argv[2];
     if (!inputPath) {
         throw new Error("Usage: validate_adguard_filters.mjs <aggregated-abp-file>");
