@@ -10,6 +10,9 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/HOST_ipv6_projection.py"
+      - "scripts/projections/HOST_projection.py"
+      - "scripts/projections/_projection_common.py"
       - ".github/workflows/Generate AdBlock IPV6 Host List.yml"
 
 permissions:
@@ -36,68 +39,34 @@ jobs:
           git fetch origin "$branch"
           git pull --rebase origin "$branch"
 
-      - name: Generate IPv6 Hosts lists
-        shell: bash
+      - name: Generate Main IPv6 Hosts
+        id: main_hosts_ipv6
+        continue-on-error: true
         run: |
-          python3 <<'PY'
-          import re
-          from pathlib import Path
-          from datetime import datetime, timezone, timedelta
-          from time import perf_counter
-          from scripts.projections.HOST_ipv6_projection import project_ipv6_hosts
+          python -m scripts.projections.HOST_ipv6_projection \
+            --input-file ADBLOCK_RULE_COLLECTION.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+            --title Adblock-Rule-Collection-Host-IPV6
 
-          SOURCES = [
-              ("ADBLOCK_RULE_COLLECTION.txt",
-               "ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt",
-               "Adblock-Rule-Collection-Host-IPV6"),
-              ("ADBLOCK_RULE_COLLECTION_Lite.txt",
-               "ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt",
-               "Adblock-Rule-Collection-Host-IPV6-Lite"),
-          ]
+      - name: Generate Lite IPv6 Hosts
+        id: lite_hosts_ipv6
+        continue-on-error: true
+        run: |
+          python -m scripts.projections.HOST_ipv6_projection \
+            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt \
+            --title Adblock-Rule-Collection-Host-IPV6-Lite
 
-          def parse_rules(path):
-              started = perf_counter()
-              with path.open(
-                  "r", encoding="utf-8-sig", errors="replace"
-              ) as lines:
-                  domains, stats = project_ipv6_hosts(lines)
-              elapsed = perf_counter() - started
-              print(
-                  f"{path.name}: semantic projection statistics: {stats}; "
-                  f"elapsed={elapsed:.3f}s"
-              )
-              return domains
-
-          # 获取东八区（UTC+8）当前时间
-          beijing_time = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
-
-          for source_name, output_name, title in SOURCES:
-              source = Path(source_name)
-              if not source.is_file():
-                  raise SystemExit(f"Missing input file: {source_name}")
-
-              domains = parse_rules(source)
-              output = Path(output_name)
-
-              header = [
-                  f"#Title: {title}",
-                  "#Description: 一个汇总了多个广告过滤器过滤规则的Host文件，每20分钟更新一次，确保即时同步上游减少误杀",
-                  "#Homepage: https://github.com/REIJI007/Adblock-Rule-Collection",
-                  "#LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0",
-                  "#LICENSE2: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-CC-BY-NC-SA 4.0",
-                  f"#Generated: {beijing_time}",
-                  f"#RuleCount: {len(domains)}",
-                  "",
-              ]
-
-              with output.open("w", encoding="utf-8") as stream:
-                  # 保留原有的两个换行符作为头部分隔。
-                  stream.write("\n".join(header) + "\n")
-                  for domain in domains:
-                      stream.write(f":: {domain}\n")
-
-              print(f"{source_name}: {len(domains)} domains -> {output_name}")
-          PY
+      - name: Require both IPv6 Hosts projections to succeed
+        if: always()
+        env:
+          MAIN_IPV6_OUTCOME: ${{ steps.main_hosts_ipv6.outcome }}
+          LITE_IPV6_OUTCOME: ${{ steps.lite_hosts_ipv6.outcome }}
+        run: |
+          if [[ "$MAIN_IPV6_OUTCOME" != "success" || "$LITE_IPV6_OUTCOME" != "success" ]]; then
+            echo "::error::Main and Lite IPv6 Hosts projections must both succeed before publishing."
+            exit 1
+          fi
 
       - name: Validate generated files
         shell: bash

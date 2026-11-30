@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 import random
 import re
 import time
@@ -223,10 +225,59 @@ def run_self_tests() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+
+def generate_domain_file(input_file: str, output_file: str, title: str) -> tuple[list[str], dict[str, int]]:
+    """Project one Main or Lite ABP input into a pure domain blocklist."""
+    source = Path(input_file)
+    if not source.is_file():
+        raise FileNotFoundError(f"Missing input file: {input_file}")
+
+    started = time.perf_counter()
+    with source.open("r", encoding="utf-8-sig", errors="replace") as lines:
+        domains, stats = project_domain_list(lines)
+    elapsed = time.perf_counter() - started
+
+    timestamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+    header = (
+        f"#Title: {title}\\n"
+        "#Description: 一个汇总了多个广告过滤器过滤规则的拦截域名列表，每20分钟更新一次，确保即时同步上游减少误杀\\n"
+        "#Homepage: https://github.com/REIJI007/Adblock-Rule-Collection\\n"
+        "#LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0\\n"
+        "#LICENSE2: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-CC-BY-NC-SA 4.0\\n"
+        f"#生成时间: {timestamp}\\n"
+        f"#有效域名数目: {len(domains)}"
+    )
+
+    destination = Path(output_file)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8", newline="\\n") as stream:
+        stream.write(header + "\\n\\n")
+        for domain in domains:
+            stream.write(domain + "\\n")
+        if not domains:
+            stream.write("\\n")
+
+    print(f"{source.name}: DOMAIN statistics: {stats}; elapsed={elapsed:.3f}s; output={destination}")
+    return domains, stats
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Project one Main or Lite ABP aggregate into a pure domain list.")
+    parser.add_argument("--input-file")
+    parser.add_argument("--output-file")
+    parser.add_argument("--title")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+
     if args.self_test:
-        raise SystemExit(run_self_tests())
-    parser.error("use --self-test")
+        return run_self_tests()
+    missing = [name for name, value in (("--input-file", args.input_file), ("--output-file", args.output_file), ("--title", args.title)) if not value]
+    if missing:
+        parser.error("required for projection: " + ", ".join(missing))
+    generate_domain_file(args.input_file, args.output_file, args.title)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
