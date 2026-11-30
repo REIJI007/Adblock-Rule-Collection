@@ -9,7 +9,7 @@ on:
       - "scripts/core/upstream_sources.py"
       - "scripts/core/upstream_source_classifier.py"
       - "scripts/projections/domain_projection.py"
-      - "upstream_sources.json"
+      - "scripts/config/upstream_sources.json"
       - ".github/workflows/semantic-compiler-tests.yml"
       - ".github/workflows/semantic-compiler-lite-tests.yml"
   workflow_dispatch:

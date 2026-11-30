@@ -25,6 +25,8 @@
 
 ```text
 scripts/
+├── config/           # 上游订阅源配置
+│   └── upstream_sources.json
 ├── generators/       # Main / Lite 规则生成器
 ├── core/             # 共享编译、来源识别与来源配置读取模块
 └── projections/      # Hosts / DOMAIN 等格式投影模块
