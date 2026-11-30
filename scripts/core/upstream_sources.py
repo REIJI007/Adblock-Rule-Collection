@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 
-CONFIG_PATH = Path(__file__).resolve().with_name("upstream_sources.json")
+CONFIG_PATH = Path(__file__).resolve().parents[2] / "upstream_sources.json"
 SUPPORTED_PROFILES = {"main", "lite"}
 
 
@@ -19,7 +19,7 @@ class UpstreamConfigError(ValueError):
 def load_upstream_urls(profile: str) -> list[str]:
     """根据生成器配置组名称，读取并返回对应的上游 URL 列表，数组原有顺序会完整保留。
 
-    Main 和 Lite 的订阅地址统一保存在同目录的 upstream_sources.json 中；调用方分别传入 main 或 lite，便可取得各自独立的来源清单。返回前会检查配置版本、分组结构、列表非空、字符串首尾空白、HTTPS 前缀和组内重复 URL；此函数只验证配置格式，不会实际访问上游站点或判断订阅是否在线。
+    Main 和 Lite 的订阅地址统一保存在仓库根目录的 upstream_sources.json 中；调用方分别传入 main 或 lite，便可取得各自独立的来源清单。返回前会检查配置版本、分组结构、列表非空、字符串首尾空白、HTTPS 前缀和组内重复 URL；此函数只验证配置格式，不会实际访问上游站点或判断订阅是否在线。
     """
     if profile not in SUPPORTED_PROFILES:
         raise UpstreamConfigError(

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""本模块是 Lite 规则集合的生成入口，从集中配置中读取 Lite 专用的上游来源，并将下载内容编译为独立的 Lite AdGuard 网络过滤产物。
+"""本模块是 Main 规则集合的生成入口，从集中配置中取得 Main 专用的上游来源，并将下载内容编译为 AdGuard 网络过滤规则。
 
 默认使用 universal 通用目标：先按各声明平台计算上游条件指令，只保留共同启用的规则，再执行保守的跨引擎语法检查。对已经符合网络过滤语法的原生规则优先保持原样；Hosts、纯域名和 DNS 等来源只在能够证明转换安全时进行适配。
 
-编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖 Lite 既有规则产物；审计报告仍会保留，供维护者定位问题。
+编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖已有规则产物；审计报告仍会保留，供维护者定位问题。
 """
 from __future__ import annotations
 
@@ -24,12 +24,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-from universal_compat import UNIVERSAL_TARGETS, universal_rule_error
-from upstream_source_classifier import SourceFormatDetectionError, classify_source_content
-from upstream_sources import load_upstream_urls
+# Support both `python -m ...` and direct execution from the repository root.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.txt"
-REPORT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.semantic-report.json"
+from scripts.core.universal_compat import UNIVERSAL_TARGETS, universal_rule_error
+from scripts.core.upstream_source_classifier import SourceFormatDetectionError, classify_source_content
+from scripts.core.upstream_sources import load_upstream_urls
+
+OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION.txt"
+REPORT_DEFAULT = "ADBLOCK_RULE_COLLECTION.semantic-report.json"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18
@@ -1503,8 +1508,7 @@ def build_report(state: CompileState, *, source_failures: list[dict[str, str]], 
             if target == "universal"
             else (
             "Native AdGuard-compatible network-filter rules are preserved as Adblock-compatible syntax; "
-            "hosts entries become exact-host HTTP(S) URL regex rules; domains-only entries use "
-            "domain-and-subdomain scope unless explicitly configured as domains-exact; "
+            "hosts and domains-only entries become exact-host HTTP(S) URL regex rules; "
             "Native network-filter syntax from DNS/CNAME sources is retained where compatible; non-native DNS entries are converted only when safe, DNS-only modifiers are excluded individually, and copied CNAME patterns do not implement DNS CNAME-chain inspection. "
             "Known non-portable rules are excluded individually with source-line diagnostics; "
             "unknown in-scope conversion failures still fail strict compilation. All exclusions "
@@ -2049,8 +2053,7 @@ def run_regression_tests() -> None:
     else:
         raise AssertionError("DNS-only modifiers must not be silently published as browser rules")
     configured_sources = build_sources(urls)
-    check("Lite manifest URLs are unique", len({source.url for source in configured_sources}), len(urls))
-    check("all Lite manifest sources remain pending content detection",
+    check("all manifest sources remain pending content detection",
           [source.kind for source in configured_sources],
           ["auto"] * len(urls))
     print(f"Passed {len(tests)} semantic regression checks.")
@@ -2174,8 +2177,9 @@ def main() -> int:
 
     tz_utc8 = dt.timezone(dt.timedelta(hours=8))
     timestamp = dt.datetime.now(tz_utc8).strftime("%Y-%m-%d %H:%M:%S")
+
     num_rules = len(rules)
-    header = f"""! Title: Adblock-Rule-Collection-Lite
+    header = f"""! Title: Adblock-Rule-Collection
 ! Description: 一个汇总了多个广告过滤器过滤规则的广告过滤器订阅，每20分钟更新一次，确保即时同步上游减少误杀
 ! Homepage: https://github.com/REIJI007/Adblock-Rule-Collection
 ! LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0
@@ -2195,7 +2199,7 @@ def main() -> int:
     print(f"Report: {report_path}")
     return 0
 
-urls = load_upstream_urls("lite")
+urls = load_upstream_urls("main")
 
 if __name__ == "__main__":
     raise SystemExit(main())
