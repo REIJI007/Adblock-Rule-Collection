@@ -51,10 +51,18 @@ jobs:
             @adguard/hostlist-compiler@3.0.0
 
       - name: Validate Main ABP aggregate with AdGuard Filters Compiler
+        # 聚合文件由生成器工作流产出，PR 中看到的是 main 上旧生成器的结果；
+        # 修改生成器的 PR 无法在合并前让它变绿，因此仅在 pull_request 中降级为告警，
+        # push / schedule / workflow_dispatch 下仍是硬性门禁。
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: |
           node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
 
       - name: Validate Lite ABP aggregate with AdGuard Filters Compiler
+        # 聚合文件由生成器工作流产出，PR 中看到的是 main 上旧生成器的结果；
+        # 修改生成器的 PR 无法在合并前让它变绿，因此仅在 pull_request 中降级为告警，
+        # push / schedule / workflow_dispatch 下仍是硬性门禁。
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: |
           node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
 
