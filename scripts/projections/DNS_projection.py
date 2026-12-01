@@ -1,7 +1,6 @@
 import argparse
 import datetime
 import ipaddress
-import json
 import os
 import re
 from collections import Counter
@@ -614,7 +613,7 @@ def classify_and_convert(line: str):
 
     return [converted], "adblock-style", None
 
-def compile_file(input_path: str, output_path: str, title: str, audit_dir: str = "audit"):
+def compile_file(input_path: str, output_path: str, title: str):
     source_path = Path(input_path)
 
     if not source_path.is_file():
@@ -628,7 +627,6 @@ def compile_file(input_path: str, output_path: str, title: str, audit_dir: str =
 
     stats = Counter()
     badfilter_targets = set()
-    rejected_samples = []
     rules = []
     seen = set()
     considered_lines = 0
@@ -651,12 +649,6 @@ def compile_file(input_path: str, output_path: str, title: str, audit_dir: str =
             stats[f"reason: {reason}"] += 1
             if line.strip().startswith("@@"):
                 stats["rejected: exception rule"] += 1
-
-            if len(rejected_samples) < 25:
-                rejected_samples.append(
-                    f"{input_path}:{line_number}: "
-                    f"{reason}: {line.strip()[:240]}"
-                )
 
             continue
 
@@ -741,51 +733,17 @@ def compile_file(input_path: str, output_path: str, title: str, audit_dir: str =
 
     document = header + "\n" + "\n".join(rules) + "\n"
 
-    audit_path = str(Path(audit_dir) / Path(output_path).with_suffix(".audit.json").name)
-    audit_report = {
-        "schema_version": 1,
-        "generated_at": timestamp,
-        "input_file": input_path,
-        "output_file": output_path,
-        "output_format": "AdGuard DNS filtering syntax",
-        "summary": {
-            "input_lines": len(input_lines),
-            "considered_lines": considered_lines,
-            "rejected_lines": stats["rejected"],
-            "rejection_ratio": round(rejection_rate, 6),
-            "output_rules": len(rules),
-            "duplicate_rules": stats["duplicates"],
-            "badfilter_removed": stats["badfilter: removed"],
-            "badfilter_unmatched": stats["badfilter: unmatched"],
-        },
-        "conversion_counts": {
-            key.removeprefix("converted: "): value
-            for key, value in sorted(stats.items())
-            if key.startswith("converted: ")
-        },
-        "rejection_reasons": {
-            key.removeprefix("reason: "): value
-            for key, value in sorted(stats.items())
-            if key.startswith("reason: ")
-        },
-        "stats": dict(sorted(stats.items())),
-        "rejected_samples": rejected_samples,
-    }
-    audit_document = json.dumps(
-        audit_report, ensure_ascii=False, indent=2
-    ) + "\n"
 
     return {
         "input_path": input_path,
         "output_path": output_path,
-        "audit_path": audit_path,
-        "audit_document": audit_document,
         "title": title,
         "document": document,
         "rules": rules,
         "stats": stats,
         "input_lines": len(input_lines),
-        "rejected_samples": rejected_samples,
+        "considered_lines": considered_lines,
+        "rejection_rate": rejection_rate,
     }
 
 def validate_generated_document(result):
@@ -921,28 +879,21 @@ def generate_dns_projection(
     input_path: str,
     output_path: str,
     title: str,
-    audit_dir: str = "audit",
 ):
-    """Compile one Main or Lite ABP aggregate into a separate DNS list and audit report."""
-    result = compile_file(input_path, output_path, title, audit_dir)
+    """Compile one Main or Lite ABP aggregate into a separate DNS list."""
+    result = compile_file(input_path, output_path, title)
     validate_generated_document(result)
 
     output_file = Path(result["output_path"])
     output_file.parent.mkdir(parents=True, exist_ok=True)
     output_file.write_text(result["document"], encoding="utf-8")
 
-    audit_file = Path(result["audit_path"])
-    audit_file.parent.mkdir(parents=True, exist_ok=True)
-    audit_file.write_text(result["audit_document"], encoding="utf-8")
-
-    summary = json.loads(result["audit_document"])["summary"]
+    stats = result["stats"]
     print(
         f"Generated {output_file}: {len(result['rules'])} DNS rules; "
-        f"rejected {summary['rejected_lines']}/"
-        f"{summary['considered_lines']} candidate lines "
-        f"({summary['rejection_ratio']:.2%})."
+        f"rejected {stats['rejected']}/{result['considered_lines']} candidate lines "
+        f"({result['rejection_rate']:.2%})."
     )
-    print(f"Conversion audit: {audit_file}")
     return result
 
 
@@ -953,7 +904,6 @@ def main() -> int:
     parser.add_argument("--input-file", help="Main or Lite ABP input file")
     parser.add_argument("--output-file", help="DNS output file")
     parser.add_argument("--title", help="DNS subscription title")
-    parser.add_argument("--audit-dir", default="audit", help="JSON audit directory")
     parser.add_argument("--self-test", action="store_true", help="Run DNS semantic regression tests")
     args = parser.parse_args()
 
@@ -971,7 +921,7 @@ def main() -> int:
     if missing:
         parser.error("required for projection: " + ", ".join(missing))
 
-    generate_dns_projection(args.input_file, args.output_file, args.title, args.audit_dir)
+    generate_dns_projection(args.input_file, args.output_file, args.title)
     return 0
 
 
