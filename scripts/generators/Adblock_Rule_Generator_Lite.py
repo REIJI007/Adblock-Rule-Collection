@@ -3,7 +3,7 @@
 
 默认使用 universal 通用目标：先按各声明平台计算上游条件指令，只保留共同启用的规则，再执行保守的跨引擎语法检查。对已经符合网络过滤语法的原生规则优先保持原样；Hosts、纯域名和 DNS 等来源只在能够证明转换安全时进行适配。
 
-编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖 Lite 既有规则产物；审计报告仍会保留，供维护者定位问题。
+编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖 Lite 既有规则产物；必要的诊断信息会直接输出到终端。
 """
 from __future__ import annotations
 
@@ -34,7 +34,6 @@ from scripts.core.upstream_source_classifier import SourceFormatDetectionError, 
 from scripts.core.upstream_sources import load_upstream_urls
 
 OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.txt"
-REPORT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.semantic-report.json"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18
@@ -1453,72 +1452,6 @@ def compile_fetched_sources(
 
     return state
 
-def build_report(state: CompileState, *, source_failures: list[dict[str, str]], output_path: str, target: str) -> dict[str, object]:
-    source_summaries = []
-    for summary in state.summaries.values():
-        source_summaries.append({
-            "url": summary.url,
-            "format": summary.kind,
-            "status": summary.status,
-            "input_lines": summary.input_lines,
-            "unique_rules_emitted": summary.emitted_rules,
-            "duplicates": summary.duplicate_rules,
-            "comments_or_headers": summary.ignored_comments,
-            "ignored_system_mappings": summary.ignored_system_mappings,
-            "excluded_by_upstream_metadata": summary.excluded_by_metadata,
-            "input_lines_skipped_by_target": summary.input_lines_skipped_by_target,
-            "target_skip_reason": summary.target_skip_reason,
-            "target_excluded_rules": summary.target_excluded_rules,
-            "metadata_patterns": summary.metadata_patterns,
-            "unsupported_lines": summary.unsupported_lines,
-            "error": summary.error,
-        })
-    return {
-        "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "target": (
-            "Universal ABP/EasyList subset: AdGuard Windows + AdGuard Browser Extension MV2 "
-            "+ uBlock Origin MV2"
-            if target == "universal"
-            else f"AdGuard network filter syntax ({target})"
-        ),
-        "condition_profiles": list(UNIVERSAL_TARGETS) if target == "universal" else [target],
-        "output": output_path,
-        "unique_rule_count": len(state.records),
-        "source_count": len(source_summaries) + len(source_failures),
-        "source_summaries": source_summaries,
-        "source_failures": source_failures,
-        "sources_skipped_by_target": sum(
-            1 for summary in state.summaries.values()
-            if summary.status == "skipped-target-mismatch"
-        ),
-        "input_lines_skipped_by_target": sum(
-            summary.input_lines_skipped_by_target
-            for summary in state.summaries.values()
-        ),
-        "target_excluded_rule_count": len(state.target_exclusions),
-        "target_exclusions": state.target_exclusions,
-        "unsupported_count": len(state.issues),
-        "unsupported_rules": state.issues,
-        "semantic_guarantee": (
-            "Universal mode intersects preprocessor-active source lines across the declared MV2 profiles, "
-            "then admits only conservative shared ABP/EasyList network filters and basic native CSS cosmetic rules. "
-            "Engine-specific modifiers, HTML filtering, scriptlets, procedural/extended CSS, and CNAME-uncloaking "
-            "sources are excluded and reported. This is a conservative compatibility contract, not a claim that "
-            "all browser runtimes implement every allowed feature identically."
-            if target == "universal"
-            else (
-            "Native AdGuard-compatible network-filter rules are preserved as Adblock-compatible syntax; "
-            "hosts entries become exact-host HTTP(S) URL regex rules; domains-only entries use "
-            "domain-and-subdomain scope unless explicitly configured as domains-exact; "
-            "Native network-filter syntax from DNS/CNAME sources is retained where compatible; non-native DNS entries are converted only when safe, DNS-only modifiers are excluded individually, and copied CNAME patterns do not implement DNS CNAME-chain inspection. "
-            "Known non-portable rules are excluded individually with source-line diagnostics; "
-            "unknown in-scope conversion failures still fail strict compilation. All exclusions "
-            "are visible in the report. This is not a proof for arbitrary regex or "
-            "engine-specific rules."
-            )
-        ),
-    }
-
 def atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(
@@ -1852,7 +1785,7 @@ def run_regression_tests() -> None:
         "chromium-mv3",
     )
     check("known nonportable native rules do not get rewritten", len(native_state.records), 0)
-    check("known nonportable native rules are audited as target exclusions",
+    check("known nonportable native rules are classified as target exclusions",
           len(native_state.target_exclusions), 2)
     check("known nonportable native rules do not masquerade as unknown compiler errors",
           len(native_state.issues), 0)
@@ -1996,7 +1929,7 @@ def run_regression_tests() -> None:
     except CompilationError:
         tests.append(("filter preprocessor directives are not silently dropped", True, True))
     else:
-        raise AssertionError("filter preprocessor directives must be evaluated or reported")
+        raise AssertionError("filter preprocessor directives must be evaluated or rejected explicitly")
     try:
         compile_line("hosts", f"{test_ipv4} ads.example.com")
     except CompilationError:
@@ -2073,11 +2006,10 @@ def run_regression_tests() -> None:
     print(f"Passed {len(tests)} semantic regression checks.")
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compile upstream blocklists into an AdGuard network filter for the selected target, with explicit semantic-loss reporting.")
+    parser = argparse.ArgumentParser(description="Compile upstream blocklists into an AdGuard network filter with strict semantic compatibility checks.")
     parser.add_argument("--target", choices=sorted(TARGET_PROFILES), default=DEFAULT_TARGET, help=f"Target profile (default: {DEFAULT_TARGET}; universal = shared AdGuard/uBO MV2 subset)")
     parser.add_argument("--output", default=OUTPUT_DEFAULT, help=f"compiled filter path (default: {OUTPUT_DEFAULT})")
-    parser.add_argument("--report", default=REPORT_DEFAULT, help=f"JSON compilation report (default: {REPORT_DEFAULT})")
-    parser.add_argument("--allow-lossy", action="store_true", help="explicitly publish only translatable rules; report all omitted rules")
+    parser.add_argument("--allow-lossy", action="store_true", help="explicitly publish only translatable rules and summarize omitted rules in the console")
     parser.add_argument("--allow-source-failures", action="store_true", help="explicitly allow publishing without sources that failed to download")
     parser.add_argument("--self-test", action="store_true", help="run built-in regression tests without downloading upstreams")
     args = parser.parse_args()
@@ -2113,7 +2045,7 @@ def main() -> int:
     fetched.sort(key=lambda item: source_order[item[0].url])
 
     # 在正式编译前，先按上游元数据中明确关联的来源应用排除模式；如果存在必需的排除元数据，就必须确保该元数据成功读取。
-    # 必需元数据加载失败时，只能执行诊断性编译并生成报告，不能在缺少上游排除语义的情况下发布可能包含错误规则的产物。
+    # 必需元数据加载失败时，只能执行诊断性编译，不能在缺少上游排除语义的情况下发布可能包含错误规则的产物。
     metadata_failures: list[dict[str, str]] = []
     try:
         state, metadata_pattern_counts, metadata_config_url = compile_sources_with_metadata(
@@ -2136,17 +2068,12 @@ def main() -> int:
         metadata_pattern_counts = {}
         metadata_config_url = ADGUARD_SDNS_CONFIGURATION_URL
     state.issues.sort(key=lambda issue: (str(issue["source"]), int(issue.get("line") or 0)))
-    report = build_report(state, source_failures=source_failures, output_path=args.output, target=args.target)
-    report_path = Path(args.report)
     output_path = Path(args.output)
-
-    # 即使严格编译因来源下载失败、语义转换问题或必需元数据缺失而终止，也先原子写入审计报告，保留失败来源、排除项和错误行供维护者排查。
-    atomic_write_text(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 
     if metadata_failures:
         print(
             "ABORTED: required source-exclusion metadata is unavailable. "
-            f"Existing output was not changed. Review {report_path}.",
+            "Existing output was not changed; resolve the metadata failure shown above.",
             file=sys.stderr,
         )
         return 2
@@ -2158,7 +2085,7 @@ def main() -> int:
     if format_detection_failures:
         print(
             f"ABORTED: {len(format_detection_failures)} source(s) have unknown or ambiguous formats. "
-            f"Existing output was not changed. Review {report_path}.",
+            "Existing output was not changed; resolve the source format failures shown above.",
             file=sys.stderr,
         )
         return 2
@@ -2166,7 +2093,7 @@ def main() -> int:
     if source_failures and not args.allow_source_failures:
         print(
             f"ABORTED: {len(source_failures)} source(s) failed. Existing output was not changed. "
-            f"Review {report_path}. Use --allow-source-failures only for an intentional partial build.",
+            "Use --allow-source-failures only for an intentional partial build.",
             file=sys.stderr,
         )
         return 2
@@ -2174,7 +2101,7 @@ def main() -> int:
     if state.issues and not args.allow_lossy:
         print(
             f"ABORTED: {len(state.issues)} rule(s) could not be translated with proven semantics. "
-            f"Existing output was not changed. Review {report_path}.",
+            "Existing output was not changed; review the diagnostics listed below.",
             file=sys.stderr,
         )
         for issue in state.issues[:15]:
@@ -2209,7 +2136,6 @@ def main() -> int:
         f"target-excluded rules: {len(state.target_exclusions)}; "
         f"unsupported lines: {len(state.issues)}; source failures: {len(source_failures)}"
     )
-    print(f"Report: {report_path}")
     return 0
 
 urls = load_upstream_urls("lite")
