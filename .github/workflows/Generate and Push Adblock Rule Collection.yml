@@ -8,7 +8,6 @@ on:
       - main  # 确保在main分支上运行
     paths-ignore:
       - "ADBLOCK_RULE_COLLECTION*.txt"
-      - "audit/**"
   workflow_dispatch:  # 允许手动触发工作流
 
 permissions:
@@ -45,19 +44,7 @@ jobs:
         pip install requests aiohttp  # 安装requests和aiohttp库
 
     - name: Run Adblock Rule Generator
-      run: python -m scripts.generators.Adblock_Rule_Generator --target universal --report audit/ADBLOCK_RULE_COLLECTION_ABP.audit.json  # 生成跨引擎通用规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
-
-    - name: Compress ABP semantic audit report
-      if: always()
-      shell: bash
-      run: |
-        report="audit/ADBLOCK_RULE_COLLECTION_ABP.audit.json"
-        if [[ -f "$report" ]]; then
-          gzip -9 -f "$report"
-          ls -lh "${report}.gz"
-        else
-          echo "Audit report was not generated: $report"
-        fi
+      run: python -m scripts.generators.Adblock_Rule_Generator --target universal  # 生成跨引擎通用规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
 
     - name: Set up Node.js for AdGuard Filters Compiler
       uses: actions/setup-node@v4
@@ -70,14 +57,6 @@ jobs:
     - name: Validate generated Main ABP rules with AdGuard Filters Compiler
       run: node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
 
-    - name: Upload universal compatibility audit
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: universal-main-compatibility-audit
-        path: audit/ADBLOCK_RULE_COLLECTION_ABP.audit.json.gz
-        if-no-files-found: warn
-
     - name: Commit and safely push changes
       id: push_changes  # 设置步骤ID以供后续引用
       shell: bash
@@ -85,7 +64,7 @@ jobs:
         set -euo pipefail
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add ADBLOCK_RULE_COLLECTION.txt audit/ADBLOCK_RULE_COLLECTION_ABP.audit.json.gz
+        git add ADBLOCK_RULE_COLLECTION.txt
         if git diff --cached --quiet; then
           echo "No changes to commit."
           exit 0
