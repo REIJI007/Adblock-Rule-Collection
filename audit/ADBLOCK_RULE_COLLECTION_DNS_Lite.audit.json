@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01 03:12:57 +08",
+  "generated_at": "2026-12-01 08:58:43 +08",
   "input_file": "ADBLOCK_RULE_COLLECTION_Lite.txt",
   "output_file": "ADBLOCK_RULE_COLLECTION_DNS_Lite.txt",
   "output_format": "AdGuard DNS filtering syntax",
   "summary": {
-    "input_lines": 1322585,
-    "considered_lines": 1305905,
-    "rejected_lines": 493470,
-    "rejection_ratio": 0.377876,
-    "output_rules": 812391,
+    "input_lines": 1321954,
+    "considered_lines": 1305274,
+    "rejected_lines": 493454,
+    "rejection_ratio": 0.378046,
+    "output_rules": 811776,
     "duplicate_rules": 4,
     "badfilter_removed": 11,
     "badfilter_unmatched": 18
   },
   "conversion_counts": {
-    "adblock-style": 812406,
+    "adblock-style": 811791,
     "badfilter": 29
   },
   "rejection_reasons": {
@@ -23,7 +23,7 @@
     "invalid hostname or IP literal": 429,
     "pattern is not a supported AdGuard DNS hostname rule": 36168,
     "regular-expression rule is not the compiler's canonical exact-host URL-authority template": 382,
-    "unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 437721,
+    "unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 437705,
     "unsupported hostname encoding in exact-host URL regex": 1570,
     "unsupported hostname pattern": 669,
     "unsupported or non-portable modifier: 3p": 5704,
@@ -55,14 +55,14 @@
   "stats": {
     "badfilter: removed": 11,
     "badfilter: unmatched": 18,
-    "converted: adblock-style": 812406,
+    "converted: adblock-style": 811791,
     "converted: badfilter": 29,
     "duplicates": 4,
     "reason: Hosts mapping has no hostname": 27,
     "reason: invalid hostname or IP literal": 429,
     "reason: pattern is not a supported AdGuard DNS hostname rule": 36168,
     "reason: regular-expression rule is not the compiler's canonical exact-host URL-authority template": 382,
-    "reason: unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 437721,
+    "reason: unanchored ABP text filters do not have hostname-only semantics and cannot be projected to DNS": 437705,
     "reason: unsupported hostname encoding in exact-host URL regex": 1570,
     "reason: unsupported hostname pattern": 669,
     "reason: unsupported or non-portable modifier: 3p": 5704,
@@ -90,7 +90,7 @@
     "reason: unsupported or non-portable modifier: ~xmlhttprequest": 1,
     "reason: unsupported wildcard hostname pattern": 135,
     "reason: unterminated quoted or escaped value": 1,
-    "rejected": 493470,
+    "rejected": 493454,
     "rejected: exception rule": 12288
   },
   "rejected_samples": [
