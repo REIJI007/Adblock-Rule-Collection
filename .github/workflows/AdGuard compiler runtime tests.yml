@@ -6,7 +6,7 @@ on:
       - "scripts/tooling/adguard_compilers/**"
       - "scripts/projections/validate_adguard_filters.mjs"
       - "scripts/projections/validate_adguard_dns.mjs"
-      - "vendor/adguard-compilers/**"
+      - "vendor/**"
       - ".github/workflows/AdGuard compiler runtime tests.yml"
       - ".github/workflows/Refresh AdGuard compiler runtime.yml"
       - ".github/workflows/Generate and Push Adblock Rule Collection.yml"

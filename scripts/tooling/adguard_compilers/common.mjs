@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-export const VENDOR_DIR = path.join(REPO_ROOT, "vendor", "adguard-compilers");
+export const VENDOR_DIR = path.join(REPO_ROOT, "vendor");
 export const PACKAGE_CONFIG = {
     filters: {
         name: "@adguard/filters-compiler",
