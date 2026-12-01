@@ -39,7 +39,7 @@ jobs:
         pip install requests aiohttp  # 安装requests和aiohttp库
 
     - name: Run Adblock Rule Generator Lite
-      run: python -m scripts.generators.Adblock_Rule_Generator_Lite --target universal  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
+      run: python -m scripts.generators.Adblock_Rule_Generator_Lite --target universal --report audit/ADBLOCK_RULE_COLLECTION_ABP_Lite.audit.json  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
 
     - name: Set up Node.js for AdGuard Filters Compiler
       uses: actions/setup-node@v4
@@ -57,7 +57,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: universal-lite-compatibility-audit
-        path: ADBLOCK_RULE_COLLECTION_Lite.semantic-report.json
+        path: audit/ADBLOCK_RULE_COLLECTION_ABP_Lite.audit.json
         if-no-files-found: warn
 
     - name: Commit and safely push changes
@@ -67,7 +67,7 @@ jobs:
         set -euo pipefail
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add ADBLOCK_RULE_COLLECTION_Lite.txt
+        git add ADBLOCK_RULE_COLLECTION_Lite.txt audit/ADBLOCK_RULE_COLLECTION_ABP_Lite.audit.json
         if git diff --cached --quiet; then
           echo "No changes to commit."
           exit 0
