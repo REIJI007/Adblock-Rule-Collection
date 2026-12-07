@@ -138,9 +138,9 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | @adguard/diff-builder | 1.1.4 | MIT |
 | hostlist | @adguard/filters-downloader | 3.1.0 | GPL-3.0 |
 | hostlist | @adguard/hostlist-compiler | 3.0.0 | GPL-3.0 |
-| hostlist | @babel/code-frame | 7.29.7 | MIT |
-| hostlist | @babel/helper-validator-identifier | 7.29.7 | MIT |
-| hostlist | @babel/runtime | 7.29.16 | MIT |
+| hostlist | @babel/code-frame | 7.29.17 | MIT |
+| hostlist | @babel/helper-validator-identifier | 7.29.17 | MIT |
+| hostlist | @babel/runtime | 7.29.17 | MIT |
 | hostlist | ajv | 6.12.6 | MIT |
 | hostlist | ansi-regex | 5.0.1 | MIT |
 | hostlist | ansi-styles | 3.2.1 | MIT |
@@ -188,7 +188,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | strip-ansi | 6.0.1 | MIT |
 | hostlist | supports-color | 5.5.0 | MIT |
 | hostlist | tldts | 7.0.28 | MIT |
-| hostlist | tldts-core | 7.6.4 | MIT |
+| hostlist | tldts-core | 7.6.6 | MIT |
 | hostlist | uri-js | 4.4.1 | BSD-2-Clause |
 | hostlist | which-module | 2.0.1 | ISC |
 | hostlist | wrap-ansi | 6.2.0 | MIT |
