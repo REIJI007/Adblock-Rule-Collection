@@ -1,0 +1,59 @@
+name: Semantic compiler regression tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/generators/Adblock_Rule_Generator.py"
+      - "scripts/generators/Adblock_Rule_Generator_Lite.py"
+      - "scripts/core/universal_compat.py"
+      - "scripts/core/upstream_sources.py"
+      - "scripts/core/upstream_source_classifier.py"
+      - "scripts/projections/projection_common.py"
+      - "scripts/projections/HOST_projection.py"
+      - "scripts/projections/HOST_ipv6_projection.py"
+      - "scripts/projections/Domain_projection.py"
+      - "scripts/projections/DNS_projection.py"
+      - "scripts/config/upstream_sources.json"
+      - ".github/workflows/semantic-compiler-tests.yml"
+      - ".github/workflows/semantic-compiler-lite-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semantic-compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python source
+        run: python -m py_compile scripts/generators/Adblock_Rule_Generator.py scripts/core/upstream_sources.py scripts/core/upstream_source_classifier.py scripts/core/universal_compat.py scripts/projections/projection_common.py scripts/projections/DNS_projection.py scripts/projections/HOST_projection.py scripts/projections/HOST_ipv6_projection.py scripts/projections/Domain_projection.py
+      - name: Run DNS projection regression checks
+        run: python -m scripts.projections.DNS_projection --self-test
+      - name: Run semantic regression checks
+        run: python -m scripts.generators.Adblock_Rule_Generator --self-test
+      - name: Run IPv4 Hosts projection regression checks
+        run: python -m scripts.projections.HOST_projection --self-test
+      - name: Run IPv6 Hosts projection regression checks
+        run: python -m scripts.projections.HOST_ipv6_projection --self-test
+      - name: Run DOMAIN projection regression checks
+        run: python -m scripts.projections.Domain_projection --self-test
+
+  live-source-compile:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Main rules against live upstream sources
+        run: python -m scripts.generators.Adblock_Rule_Generator --target universal --output /tmp/semantic-compiled-filter.txt
