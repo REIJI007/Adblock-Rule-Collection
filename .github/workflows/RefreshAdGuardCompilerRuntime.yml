@@ -6,7 +6,7 @@ on:
       - chore/bundle-adguard-compilers
     paths:
       - "scripts/tooling/adguard-compilers/**"
-      - ".github/workflows/Refresh AdGuard compiler runtime.yml"
+      - ".github/workflows/RefreshAdGuardCompilerRuntime.yml"
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:

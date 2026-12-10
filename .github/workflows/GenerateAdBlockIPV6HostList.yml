@@ -1,4 +1,4 @@
-name: Generate AdBlock Host List
+name: Generate AdBlock IPv6 Host List
 
 on:
   workflow_dispatch:
@@ -6,9 +6,10 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/host-ipv6-projection.py"
       - "scripts/projections/host-projection.py"
       - "scripts/projections/projection-common.py"
-      - ".github/workflows/Generate AdBlock Host List.yml"
+      - ".github/workflows/GenerateAdBlockIPV6HostList.yml"
   schedule:
     - cron: '*/20 * * * *'
   push:
@@ -17,15 +18,16 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/host-ipv6-projection.py"
       - "scripts/projections/host-projection.py"
       - "scripts/projections/projection-common.py"
-      - ".github/workflows/Generate AdBlock Host List.yml"
+      - ".github/workflows/GenerateAdBlockIPV6HostList.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: generate-adblock-hosts-ipv4
+  group: generate-adblock-hosts-ipv6
   cancel-in-progress: false
 
 jobs:
@@ -46,32 +48,32 @@ jobs:
           git fetch origin "$branch"
           git pull --rebase origin "$branch"
 
-      - name: Generate Main IPv4 Hosts
-        id: main_hosts
+      - name: Generate Main IPv6 Hosts
+        id: main_hosts_ipv6
         continue-on-error: true
         run: |
-          python scripts/projections/host-projection.py \
+          python scripts/projections/host-ipv6-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_HOST.txt \
-            --title Adblock-Rule-Collection-Host
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+            --title Adblock-Rule-Collection-Host-IPV6
 
-      - name: Generate Lite IPv4 Hosts
-        id: lite_hosts
+      - name: Generate Lite IPv6 Hosts
+        id: lite_hosts_ipv6
         continue-on-error: true
         run: |
-          python scripts/projections/host-projection.py \
+          python scripts/projections/host-ipv6-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_HOST_Lite.txt \
-            --title Adblock-Rule-Collection-Host-Lite
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt \
+            --title Adblock-Rule-Collection-Host-IPV6-Lite
 
-      - name: Require both IPv4 Hosts projections to succeed
+      - name: Require both IPv6 Hosts projections to succeed
         if: always()
         env:
-          MAIN_HOSTS_OUTCOME: ${{ steps.main_hosts.outcome }}
-          LITE_HOSTS_OUTCOME: ${{ steps.lite_hosts.outcome }}
+          MAIN_IPV6_OUTCOME: ${{ steps.main_hosts_ipv6.outcome }}
+          LITE_IPV6_OUTCOME: ${{ steps.lite_hosts_ipv6.outcome }}
         run: |
-          if [[ "$MAIN_HOSTS_OUTCOME" != "success" || "$LITE_HOSTS_OUTCOME" != "success" ]]; then
-            echo "::error::Main and Lite IPv4 Hosts projections must both succeed before publishing."
+          if [[ "$MAIN_IPV6_OUTCOME" != "success" || "$LITE_IPV6_OUTCOME" != "success" ]]; then
+            echo "::error::Main and Lite IPv6 Hosts projections must both succeed before publishing."
             exit 1
           fi
 
@@ -83,10 +85,10 @@ jobs:
           import re
 
           files = {
-              "ADBLOCK_RULE_COLLECTION_HOST.txt":
-                  "#Title: Adblock-Rule-Collection-Host",
-              "ADBLOCK_RULE_COLLECTION_HOST_Lite.txt":
-                  "#Title: Adblock-Rule-Collection-Host-Lite",
+              "ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt":
+                  "#Title: Adblock-Rule-Collection-Host-IPV6",
+              "ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt":
+                  "#Title: Adblock-Rule-Collection-Host-IPV6-Lite",
           }
 
           for name, expected_title in files.items():
@@ -123,7 +125,7 @@ jobs:
                       if not line or line.startswith("#"):
                           continue
 
-                      if not re.fullmatch(r"0\.0\.0\.0 [a-z0-9.-]+", line):
+                      if not re.fullmatch(r":: [a-z0-9.-]+", line):
                           raise SystemExit(
                               f"Invalid Hosts line in {name}:{line_number}: {line}"
                           )
@@ -143,13 +145,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK_RULE_COLLECTION_HOST.txt \
-                  ADBLOCK_RULE_COLLECTION_HOST_Lite.txt
+          git add ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+                  ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "Update IPv4 Hosts lists"
+          git commit -m "Update IPv6 Hosts lists"
           set -euo pipefail
           branch="${GITHUB_REF_NAME}"
           git fetch origin "$branch"

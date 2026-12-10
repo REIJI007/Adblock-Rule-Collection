@@ -7,11 +7,11 @@ on:
       - "scripts/projections/validate-adguard-filters.mjs"
       - "scripts/projections/validate-adguard-dns.mjs"
       - "vendor/**"
-      - ".github/workflows/AdGuard compiler runtime tests.yml"
-      - ".github/workflows/Refresh AdGuard compiler runtime.yml"
-      - ".github/workflows/Generate and Push Adblock Rule Collection.yml"
-      - ".github/workflows/Generate and Push Adblock Rule Collection Lite.yml"
-      - ".github/workflows/Generate AdBlock DNS Rules.yml"
+      - ".github/workflows/AdGuardCompilerRuntimeTests.yml"
+      - ".github/workflows/RefreshAdGuardCompilerRuntime.yml"
+      - ".github/workflows/GenerateAndPushAdblockRuleCollection.yml"
+      - ".github/workflows/GenerateAndPushAdblockRuleCollectionLite.yml"
+      - ".github/workflows/GenerateAdBlockDNSRules.yml"
   workflow_dispatch:
 
 permissions:

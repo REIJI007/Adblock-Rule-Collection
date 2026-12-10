@@ -1,4 +1,4 @@
-name: Semantic compiler Lite regression tests
+name: Semantic compiler regression tests
 
 on:
   pull_request:
@@ -15,8 +15,8 @@ on:
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/dns-projection.py"
       - "scripts/config/upstream-sources.json"
-      - ".github/workflows/semantic-compiler-tests.yml"
-      - ".github/workflows/semantic-compiler-lite-tests.yml"
+      - ".github/workflows/SemanticCompilerTests.yml"
+      - ".github/workflows/SemanticCompilerLiteTests.yml"
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python source
-        run: python -m py_compile scripts/core/adguard-preprocessor.py scripts/generators/adblock-rule-generator-lite.py scripts/core/upstream-sources.py scripts/core/upstream-source-classifier.py scripts/core/universal-compat.py scripts/projections/projection-common.py scripts/projections/dns-projection.py scripts/projections/host-projection.py scripts/projections/host-ipv6-projection.py scripts/projections/domain-projection.py
+        run: python -m py_compile scripts/core/adguard-preprocessor.py scripts/generators/adblock-rule-generator.py scripts/core/upstream-sources.py scripts/core/upstream-source-classifier.py scripts/core/universal-compat.py scripts/projections/projection-common.py scripts/projections/dns-projection.py scripts/projections/host-projection.py scripts/projections/host-ipv6-projection.py scripts/projections/domain-projection.py
       - name: Run DNS projection regression checks
         run: python scripts/projections/dns-projection.py --self-test
       - name: Run semantic regression checks
-        run: python scripts/generators/adblock-rule-generator-lite.py --self-test
+        run: python scripts/generators/adblock-rule-generator.py --self-test
       - name: Run IPv4 Hosts projection regression checks
         run: python scripts/projections/host-projection.py --self-test
       - name: Run IPv6 Hosts projection regression checks
@@ -56,5 +56,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile Lite rules against live upstream sources
-        run: python scripts/generators/adblock-rule-generator-lite.py --target universal --output /tmp/semantic-compiled-lite-filter.txt
+      - name: Compile Main rules against live upstream sources
+        run: python scripts/generators/adblock-rule-generator.py --target universal --output /tmp/semantic-compiled-filter.txt
