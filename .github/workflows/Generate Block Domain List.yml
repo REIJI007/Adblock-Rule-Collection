@@ -1,0 +1,128 @@
+name: Generate Block Domain List
+
+on:
+  pull_request:
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
+      - ".github/workflows/Generate Block Domain List.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
+      - ".github/workflows/Generate Block Domain List.yml"
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: generate-adblock-domain
+  cancel-in-progress: false
+
+jobs:
+  filter-rules:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: 同步远程分支
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="main"
+          git fetch origin "$branch"
+          git pull --rebase origin "$branch"
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.x'
+
+      - name: Run DOMAIN projection semantic regression tests
+        run: python scripts/projections/domain-projection.py --self-test
+
+      - name: Generate Main DOMAIN list
+        id: main_domain
+        continue-on-error: true
+        run: |
+          python scripts/projections/domain-projection.py \
+            --input-file ADBLOCK_RULE_COLLECTION.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN.txt \
+            --title Adblock-Rule-Collection-Domain
+
+      - name: Generate Lite DOMAIN list
+        id: lite_domain
+        continue-on-error: true
+        run: |
+          python scripts/projections/domain-projection.py \
+            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt \
+            --title Adblock-Rule-Collection-Domain-Lite
+
+      - name: Require both DOMAIN projections to succeed
+        if: always()
+        env:
+          MAIN_DOMAIN_OUTCOME: ${{ steps.main_domain.outcome }}
+          LITE_DOMAIN_OUTCOME: ${{ steps.lite_domain.outcome }}
+        run: |
+          if [[ "$MAIN_DOMAIN_OUTCOME" != "success" || "$LITE_DOMAIN_OUTCOME" != "success" ]]; then
+            echo "::error::Main and Lite DOMAIN projections must both succeed before publishing."
+            exit 1
+          fi
+
+      - name: Commit and safely push changes
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add ADBLOCK_RULE_COLLECTION_DOMAIN.txt ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Update AdBlock Domain rules"
+          set -euo pipefail
+          branch="main"
+          git fetch origin "$branch"
+          echo "Working tree before rebase:"
+          git status --short --untracked-files=all
+          if ! git rebase --autostash -X ours "origin/$branch"; then
+            git rebase --abort || true
+            echo "::error::与远程分支同步失败，停止推送以避免覆盖远程提交。"
+            exit 1
+          fi
+          if git push origin "HEAD:$branch"; then
+            echo "Push successful."
+            exit 0
+          fi
+          for attempt in 1 2 3 4 5; do
+            echo "推送遇到并发更新；第 ${attempt} 次重新拉取远程分支并尝试变基。"
+            git fetch origin "$branch"
+            echo "Working tree before rebase:"
+            git status --short --untracked-files=all
+            if ! git rebase --autostash -X ours "origin/$branch"; then
+              git rebase --abort || true
+              echo "::error::无法自动同步远程提交。"
+              exit 1
+            fi
+            if git push origin "HEAD:$branch"; then
+              echo "Push successful."
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "::error::多次尝试后仍无法推送。"
+          exit 1
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN }}

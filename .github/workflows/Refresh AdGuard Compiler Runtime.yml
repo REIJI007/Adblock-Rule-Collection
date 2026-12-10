@@ -1,0 +1,106 @@
+name: Refresh AdGuard compiler runtime
+
+on:
+  push:
+    branches:
+      - chore/bundle-adguard-compilers
+    paths:
+      - "scripts/tooling/adguard-compilers/**"
+      - ".github/workflows/Refresh AdGuard Compiler Runtime.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-adguard-compiler-runtime
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+
+      - name: Select target branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_REF_NAME" == "main" ]]; then
+            target_branch="automation/update-adguard-compiler-runtime"
+            git checkout -B "$target_branch" origin/main
+          else
+            target_branch="$GITHUB_REF_NAME"
+          fi
+          git fetch origin "$target_branch" || true
+          echo "TARGET_BRANCH=$target_branch" >> "$GITHUB_ENV"
+
+      - name: Build offline snapshot from npm latest dist-tags
+        run: node scripts/tooling/adguard-compilers/build-bundle.mjs
+
+      - name: Prepare offline fallback runtime
+        run: |
+          node scripts/tooling/adguard-compilers/prepare.mjs \
+            --offline-only \
+            --runtime-dir "$RUNNER_TEMP/adguard-offline-runtime"
+
+      - name: Verify bundled compiler APIs and generated lists offline
+        run: |
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
+          node scripts/projections/validate-adguard-dns.mjs \
+            ADBLOCK_RULE_COLLECTION_DNS.txt \
+            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
+
+      - name: Commit and push snapshot
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor
+          if git diff --cached --quiet; then
+            echo "Snapshot is already current; no commit is needed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Refresh bundled AdGuard compiler runtime"
+          git push --force-with-lease origin "HEAD:$TARGET_BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update snapshot pull request
+        if: steps.commit.outputs.changed == 'true' && env.TARGET_BRANCH == 'automation/update-adguard-compiler-runtime'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing="$(gh pr list \
+            --head "$TARGET_BRANCH" \
+            --base main \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')"
+          if [[ -z "$existing" ]]; then
+            gh pr create \
+              --base main \
+              --head "$TARGET_BRANCH" \
+              --title "Refresh bundled AdGuard compiler runtime" \
+              --body "Automated update of the locally bundled AdGuard Filters Compiler and AdGuard Hostlist Compiler runtime. The workflow has already verified the new package APIs and run the offline fallback validators."
+          else
+            echo "Updated existing snapshot PR #$existing."
+          fi
