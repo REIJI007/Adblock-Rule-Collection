@@ -32,6 +32,17 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.core.universal_compat import UNIVERSAL_TARGETS, universal_rule_error
 from scripts.core.upstream_source_classifier import SourceFormatDetectionError, classify_source_content
 from scripts.core.upstream_sources import load_upstream_urls
+from scripts.core.adguard_preprocessor import (
+    ADGUARD_COMPILER_CONDITION_FLAGS,
+    ADGUARD_DOCUMENTED_CONDITION_FLAGS,
+    KNOWN_CONDITION_FLAGS,
+    LEGACY_COMPATIBILITY_CONDITION_FLAGS,
+    PLATFORM_HINT_IDS,
+    TARGET_PROFILES,
+    UPSTREAM_COMPATIBILITY_CONDITION_FLAGS,
+    CompilationError,
+    target_condition_flags,
+)
 
 OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.txt"
 DEFAULT_TARGET = "universal"
@@ -65,50 +76,6 @@ HOSTS_LINE_RE = re.compile(r"^\s*(\S+)\s+(.+?)\s*$")
 # 来源格式由下列类型显式标记：adblock、hosts、domains、domains-exact、dns、cname 和 exclusions；不同类型采用不同解析器，不能仅凭内容外观随意互换。
 # 上游过滤器中的 !#if、!#else 等条件指令会根据所选目标配置的能力标志求值；只有该目标启用的分支才会进入对应编译结果。
 
-KNOWN_CONDITION_FLAGS = {
-    "adguard", "adguard_app_windows", "adguard_app_mac", "adguard_app_android",
-    "adguard_app_ios", "adguard_app_cli", "adguard_ext_safari",
-    "adguard_ext_chromium", "adguard_ext_chromium_mv3", "adguard_ext_firefox",
-    "adguard_ext_edge", "adguard_ext_edge_mv3", "adguard_ext_opera",
-    "adguard_ext_opera_mv3", "adguard_ext_android_cb", "ext_ublock",
-    "ext_ubol", "ext_abp", "ext_safari", "ext_devbuild", "env_mobile", "env_safari", "env_chromium",
-    "env_firefox", "env_edge", "env_mv3", "env_legacy",
-    "cap_html_filtering", "cap_ipaddress", "cap_user_stylesheet",
-}
-TARGET_PROFILES = {
-    # 此配置代表 AdGuard for Windows 桌面过滤引擎，启用 Windows 应用特有的条件标志和能力；它不能与 AdGuard 浏览器扩展配置混为一谈。
-    "adguard-windows": {
-        "adguard": True,
-        "adguard_app_windows": True,
-        "cap_html_filtering": True,
-        "cap_ipaddress": True,
-    },
-    # chromium 对应 Chromium 平台上的 MV2 扩展环境；MV3 使用独立的 chromium-mv3 配置，二者的条件标志和可用能力并不相同。
-    "chromium": {
-        "adguard": True, "adguard_ext_chromium": True, "env_chromium": True,
-        "cap_user_stylesheet": True,
-    },
-    "chromium-mv3": {
-        "adguard": True, "adguard_ext_chromium_mv3": True, "env_chromium": True,
-        "cap_user_stylesheet": True,
-    },
-    "firefox": {
-        "adguard": True, "adguard_ext_firefox": True, "env_firefox": True,
-        "cap_user_stylesheet": True,
-    },
-    "safari": {
-        "adguard": True, "adguard_ext_safari": True, "env_safari": True,
-    },
-    "ublock-origin-chromium": {
-        "ext_ublock": True, "env_chromium": True, "cap_user_stylesheet": True,
-    },
-    "ublock-origin-firefox": {
-        "ext_ublock": True, "env_firefox": True, "cap_user_stylesheet": True,
-    },
-    # universal 是复合目标：生成器会分别计算所有声明目标的条件分支，并只保留每个目标都启用的共同规则。
-    "universal": {},
-    "generic": {"adguard": True},
-}
 # DNS 和 CNAME 类型的来源按规则逐条处理：已经符合网络过滤语法的条目优先原样保留，不会仅因为来源被标记为 DNS/CNAME 就强制改写。
 # 如果某条规则依赖 DNS 层专用修饰符或解析上下文，而浏览器网络过滤层无法等价表达，则只排除该条并记录来源、行号和原因，避免整份来源被粗略丢弃或发生静默语义损失。
 MAX_INCLUDE_DEPTH = 12
@@ -126,9 +93,6 @@ NON_PORTABLE_NATIVE_PATTERNS = (
 )
 DNS_ONLY_MODIFIER_RE = re.compile(r"(?:\$|,)(?:client|dnstype|dnsrewrite|ctag)(?:=|,|$)", re.IGNORECASE)
 NETWORK_ONLY_MODIFIER_RE = re.compile(r"(?:\$|,)network(?:=|,|$)", re.IGNORECASE)
-
-class CompilationError(RuntimeError):
-    pass
 
 @dataclass(frozen=True)
 class Source:
@@ -919,15 +883,6 @@ class ExpandedLine:
     line_number: int
     text: str
 
-def target_condition_flags(target: str) -> dict[str, bool]:
-    if target not in TARGET_PROFILES:
-        raise CompilationError(f"unknown AdGuard target profile: {target}")
-    flags = {name: False for name in KNOWN_CONDITION_FLAGS}
-    flags.update(TARGET_PROFILES[target])
-    # 无论选择哪一种目标配置，生成器最终都输出 AdGuard 兼容的过滤语法；不会生成依赖 uBlock Origin 开发版或专有构建环境的特殊格式。
-    flags["ext_devbuild"] = False
-    return flags
-
 def evaluate_filter_condition(expression: str, flags: dict[str, bool]) -> bool:
     """解析并计算 AdGuard 过滤器预处理器的布尔条件表达式，支持标志名称、true/false、括号、逻辑非 !、逻辑与 && 和逻辑或 ||。标志值由当前目标配置提供；遇到未知标志、非法 token、缺失括号或多余 token 时抛出 CompilationError。"""
     tokens: list[str] = []
@@ -1533,6 +1488,9 @@ def run_regression_tests() -> None:
         "||shared.example^\n"
         "!#if adguard_app_windows\n||windows-only.example^\n!#endif\n"
         "!#if ext_ublock\n||ubo-only.example^\n!#endif\n"
+        "!#if ext_chromium_mv3\n||mv3-only.example^\n!#endif\n"
+        "!#if ext_edge_mv3\n||edge-mv3-only.example^\n!#endif\n"
+        "!#if ext_opera_mv3\n||opera-mv3-only.example^\n!#endif\n"
     )
     universal_lines = expand_filter_preprocessor_universal(
         universal_source, universal_text,
@@ -1643,8 +1601,37 @@ def run_regression_tests() -> None:
         raise AssertionError("ambiguous source content must not be guessed")
     check("Chromium MV2 preprocessor condition evaluates true",
           evaluate_filter_condition("adguard && adguard_ext_chromium && !adguard_ext_safari", target_condition_flags("chromium")), True)
-    check("Chromium MV3 gets the MV3 condition, not the MV2 condition",
+    check("Chromium MV3 gets the legacy MV3 condition, not the MV2 condition",
           evaluate_filter_condition("adguard_ext_chromium_mv3 && !adguard_ext_chromium", target_condition_flags("chromium-mv3")), True)
+    check("AdGuard short Chromium MV3 flag is recognized",
+          evaluate_filter_condition("ext_chromium_mv3 && !adguard_ext_chromium", target_condition_flags("chromium-mv3")), True)
+    check("Chromium MV2 does not enable the short MV3 flag",
+          evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("chromium")), False)
+    check("universal does not enable the short MV3 flag",
+          evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("universal")), False)
+    check("documented AdGuard condition constants are cataloged",
+          ADGUARD_DOCUMENTED_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("official compiler-specific condition constants are cataloged",
+          ADGUARD_COMPILER_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("all observed upstream compatibility identifiers are cataloged",
+          UPSTREAM_COMPATIBILITY_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("PLATFORM hint IDs are separately cataloged from !#if constants",
+          "ext_chromium_mv3" in PLATFORM_HINT_IDS and "ext_chromium_mv3" in KNOWN_CONDITION_FLAGS, True)
+    check("official AdGuard product profiles are represented",
+          {"adguard-windows", "adguard-mac", "adguard-android", "adguard-ios", "adguard-cli",
+           "chromium", "chromium-mv3", "edge", "edge-mv3", "opera", "opera-mv3",
+           "firefox", "safari", "android-content-blocker", "ublock-origin-chromium"}.issubset(TARGET_PROFILES), True)
+    check("Edge MV3 receives both Edge-specific and Chromium-MV3 conditions",
+          evaluate_filter_condition(
+              "adguard_ext_edge_mv3 && adguard_ext_chromium_mv3 && ext_chromium_mv3 && ext_edge_mv3 && !ext_opera_mv3",
+              target_condition_flags("edge-mv3")), True)
+    check("Opera MV3 receives both Opera-specific and Chromium-MV3 conditions",
+          evaluate_filter_condition(
+              "adguard_ext_opera_mv3 && adguard_ext_chromium_mv3 && ext_chromium_mv3 && ext_opera_mv3 && !ext_edge_mv3",
+              target_condition_flags("opera-mv3")), True)
+    check("AdGuard CoreLibs and HTML capability flags match the CLI profile",
+          evaluate_filter_condition("adguard_corelibs && cap_html_filtering && adguard_app_cli",
+                                   target_condition_flags("adguard-cli")), True)
     check("uBlock-only and development-build conditions are false for AdGuard output",
           evaluate_filter_condition("ext_ublock || ext_ubol || ext_abp || ext_devbuild", target_condition_flags("chromium-mv3")), False)
     check("literal false preprocessor condition is evaluated", evaluate_filter_condition("false", target_condition_flags("chromium-mv3")), False)
