@@ -7,7 +7,7 @@ on:
     branches:
       - main  # 确保在main分支上运行
     paths-ignore:
-      - "ADBLOCK_RULE_COLLECTION*.txt"
+      - "ADBLOCK-RULE-COLLECTION*.txt"
   workflow_dispatch:  # 允许手动触发工作流
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
         pip install requests aiohttp  # 安装requests和aiohttp库
 
     - name: Run Adblock Rule Generator Lite
-      run: python -m scripts.generators.Adblock_Rule_Generator_Lite --target universal  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
+      run: python scripts/generators/adblock-rule-generator-lite.py --target universal  # 生成跨引擎通用精简规则（AdGuard Windows + AdGuard browser extensions (MV2/MV3) + uBO browser extensions）
 
     - name: Set up Node.js for AdGuard Filters Compiler
       uses: actions/setup-node@v4
@@ -52,10 +52,10 @@ jobs:
         node-version: "22.23.5"
 
     - name: Prepare AdGuard compiler runtime (latest with offline fallback)
-      run: node scripts/tooling/adguard_compilers/prepare.mjs --github-env "$GITHUB_ENV"
+      run: node scripts/tooling/adguard-compilers/prepare.mjs --github-env "$GITHUB_ENV"
 
     - name: Validate generated Lite ABP rules with AdGuard Filters Compiler
-      run: node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
+      run: node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
 
     - name: Commit and safely push changes
       id: push_changes  # 设置步骤ID以供后续引用

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 _DOMAIN_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\Z", re.IGNORECASE)
-# 与 Adblock_Rule_Generator.exact_hostname_regex_rule() 输出完全一致的精确主机正则。
+# 与 adblock-rule-generator.exact_hostname_regex_rule() 输出完全一致的精确主机正则。
 _EXACT_HOST_PREFIX = r"/^https?:\/\/(?:[^\/?#@]+@)?"
 _EXACT_HOST_SUFFIX = r"(?::[0-9]+)?(?:[\/?#].*)?$/"
 # AdGuard 兼容改写之前使用的旧模板。AdGuard 会把其末尾的 "$)/" 解析为修饰符列表，

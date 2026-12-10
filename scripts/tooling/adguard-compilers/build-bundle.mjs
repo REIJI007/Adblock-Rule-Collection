@@ -131,7 +131,7 @@ async function main() {
             "A missing or unspecified license identifier is reported as UNSPECIFIED; it is not a grant of additional rights.",
             "",
         ];
-        await writeFile(path.join(outputDir, "THIRD_PARTY_NOTICES.md"), noticeLines.join("\n"), "utf8");
+        await writeFile(path.join(outputDir, "THIRD-PARTY-NOTICES.md"), noticeLines.join("\n"), "utf8");
 
         const readme = [
             "# Bundled AdGuard compiler runtime",

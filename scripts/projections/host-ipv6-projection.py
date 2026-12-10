@@ -7,12 +7,19 @@ IPv4 与 IPv6 Hosts 的主机名语义相同，地址族差异由生成工作流
 from __future__ import annotations
 
 import argparse
+import importlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import time
+import sys
 from typing import Iterable
 
-from .HOST_projection import project_hosts
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+_host_projection = importlib.import_module("scripts.projections.host-projection")
+project_hosts = _host_projection.project_hosts
 
 
 def project_ipv6_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:

@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-"""本模块是 Main 规则集合的生成入口，从集中配置中取得 Main 专用的上游来源，并将下载内容编译为 AdGuard 网络过滤规则。
+"""本模块是 Lite 规则集合的生成入口，从集中配置中读取 Lite 专用的上游来源，并将下载内容编译为独立的 Lite AdGuard 网络过滤产物。
 
 默认使用 universal 通用目标：先按各声明平台计算上游条件指令，只保留共同启用的规则，再执行保守的跨引擎语法检查。对已经符合网络过滤语法的原生规则优先保持原样；Hosts、纯域名和 DNS 等来源只在能够证明转换安全时进行适配。
 
-编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖已有规则产物；必要的诊断信息会直接输出到终端。
+编译期间会记录来源下载失败、目标不兼容规则和无法转换的条目。严格模式下，只要存在未获授权的来源失败或未解决的语义损失，就不会覆盖 Lite 既有规则产物；必要的诊断信息会直接输出到终端。
 """
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import importlib
 import datetime as dt
 import ipaddress
 import json
@@ -16,8 +17,6 @@ import os
 import re
 import sys
 import tempfile
-import time
-import http.client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,27 +30,31 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.core.universal_compat import UNIVERSAL_TARGETS, universal_rule_error
-from scripts.core.upstream_source_classifier import SourceFormatDetectionError, classify_source_content
-from scripts.core.upstream_sources import load_upstream_urls
-from scripts.core.adguard_preprocessor import (
-    ADGUARD_COMPILER_CONDITION_FLAGS,
-    ADGUARD_DOCUMENTED_CONDITION_FLAGS,
-    KNOWN_CONDITION_FLAGS,
-    LEGACY_COMPATIBILITY_CONDITION_FLAGS,
-    PLATFORM_HINT_IDS,
-    TARGET_PROFILES,
-    UPSTREAM_COMPATIBILITY_CONDITION_FLAGS,
-    CompilationError,
-    target_condition_flags,
-)
+# 文件采用 kebab-case；通过 importlib 加载带连字符的模块名。
+_universal_compat = importlib.import_module("scripts.core.universal-compat")
+_upstream_source_classifier = importlib.import_module("scripts.core.upstream-source-classifier")
+_upstream_sources = importlib.import_module("scripts.core.upstream-sources")
+_adguard_preprocessor = importlib.import_module("scripts.core.adguard-preprocessor")
 
-OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION.txt"
+UNIVERSAL_TARGETS = _universal_compat.UNIVERSAL_TARGETS
+universal_rule_error = _universal_compat.universal_rule_error
+SourceFormatDetectionError = _upstream_source_classifier.SourceFormatDetectionError
+classify_source_content = _upstream_source_classifier.classify_source_content
+load_upstream_urls = _upstream_sources.load_upstream_urls
+ADGUARD_COMPILER_CONDITION_FLAGS = _adguard_preprocessor.ADGUARD_COMPILER_CONDITION_FLAGS
+ADGUARD_DOCUMENTED_CONDITION_FLAGS = _adguard_preprocessor.ADGUARD_DOCUMENTED_CONDITION_FLAGS
+KNOWN_CONDITION_FLAGS = _adguard_preprocessor.KNOWN_CONDITION_FLAGS
+LEGACY_COMPATIBILITY_CONDITION_FLAGS = _adguard_preprocessor.LEGACY_COMPATIBILITY_CONDITION_FLAGS
+PLATFORM_HINT_IDS = _adguard_preprocessor.PLATFORM_HINT_IDS
+TARGET_PROFILES = _adguard_preprocessor.TARGET_PROFILES
+UPSTREAM_COMPATIBILITY_CONDITION_FLAGS = _adguard_preprocessor.UPSTREAM_COMPATIBILITY_CONDITION_FLAGS
+CompilationError = _adguard_preprocessor.CompilationError
+target_condition_flags = _adguard_preprocessor.target_condition_flags
+
+OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION_Lite.txt"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18
-FETCH_MAX_ATTEMPTS = 3
-FETCH_RETRY_BACKOFF_SECONDS = 3
 
 # 下列前缀属于广告过滤规则语法中的操作符或标记，例如元素隐藏、例外和 CSS 规则；它们不是普通说明注释，解析时必须按规则语法识别，不能直接丢弃。
 VALID_HASH_RULE_PREFIXES = (
@@ -853,48 +856,11 @@ def fetch_source(source: Source) -> tuple[Source, str]:
         source.url,
         headers={"User-Agent": "Adblock-Rule-Collection-SemanticCompiler/1.0"},
     )
-    data: bytes | None = None
-
-    # 对 TLS 握手超时、连接中断和临时服务端错误进行有限重试；永久 HTTP 错误及内容解析错误仍立即失败。
-    for attempt in range(1, FETCH_MAX_ATTEMPTS + 1):
-        try:
-            with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
-                status = getattr(response, "status", 200)
-                if status < 200 or status >= 300:
-                    raise CompilationError(f"HTTP status {status}")
-                data = response.read()
-            break
-        except urllib.error.HTTPError as error:
-            retryable = error.code in {408, 425, 429} or 500 <= error.code < 600
-            if not retryable:
-                raise CompilationError(f"HTTP status {error.code}") from error
-            last_error: BaseException = error
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-            ConnectionError,
-            OSError,
-            http.client.HTTPException,
-        ) as error:
-            last_error = error
-
-        if attempt == FETCH_MAX_ATTEMPTS:
-            raise CompilationError(
-                f"upstream request failed after {FETCH_MAX_ATTEMPTS} attempts: "
-                f"{type(last_error).__name__}: {last_error}"
-            ) from last_error
-
-        delay = FETCH_RETRY_BACKOFF_SECONDS * (2 ** (attempt - 1))
-        print(
-            f"[FETCH RETRY] {source.url}: attempt {attempt}/{FETCH_MAX_ATTEMPTS} "
-            f"failed ({type(last_error).__name__}: {last_error}); retrying in {delay}s",
-            file=sys.stderr,
-        )
-        time.sleep(delay)
-
-    if data is None:
-        raise CompilationError("upstream request completed without response data")
-
+    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+        status = getattr(response, "status", 200)
+        if status < 200 or status >= 300:
+            raise CompilationError(f"HTTP status {status}")
+        data = response.read()
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
@@ -1331,7 +1297,7 @@ def compile_fetched_sources(
             summary.input_lines_skipped_by_target = summary.input_lines
             summary.target_skip_reason = (
                 "CNAME-uncloaking requires DNS resolution context and has no shared "
-                "equivalent in the selected browser MV2 engines."
+                "equivalent across the configured AdGuard Windows, browser-extension, and uBlock Origin targets."
             )
             continue
 
@@ -1526,6 +1492,7 @@ def run_regression_tests() -> None:
 
     universal_source = Source("https://example.invalid/universal.txt", "adblock")
     universal_text = (
+        "!#safari_cb_affinity(test-group)\n"
         "||shared.example^\n"
         "!#if adguard_app_windows\n||windows-only.example^\n!#endif\n"
         "!#if ext_ublock\n||ubo-only.example^\n!#endif\n"
@@ -1537,7 +1504,9 @@ def run_regression_tests() -> None:
         universal_source, universal_text,
         {universal_source.url: (universal_source, universal_text)},
     )
-    check("universal preprocessing keeps only lines active in every target profile",
+    check("universal excludes Safari because content-blocker affinity cannot be flattened",
+          "safari" not in UNIVERSAL_TARGETS, True)
+    check("universal preprocessing strips Safari affinity metadata and keeps common rules",
           [item.text.strip() for item in universal_lines], ["||shared.example^"])
 
     try:
@@ -2027,14 +1996,15 @@ def run_regression_tests() -> None:
     else:
         raise AssertionError("DNS-only modifiers must not be silently published as browser rules")
     configured_sources = build_sources(urls)
-    check("all manifest sources remain pending content detection",
+    check("Lite manifest URLs are unique", len({source.url for source in configured_sources}), len(urls))
+    check("all Lite manifest sources remain pending content detection",
           [source.kind for source in configured_sources],
           ["auto"] * len(urls))
     print(f"Passed {len(tests)} semantic regression checks.")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile upstream blocklists into an AdGuard network filter with strict semantic compatibility checks.")
-    parser.add_argument("--target", choices=sorted(TARGET_PROFILES), default=DEFAULT_TARGET, help=f"Target profile (default: {DEFAULT_TARGET}; universal = shared AdGuard/uBO MV2 subset)")
+    parser.add_argument("--target", choices=sorted(TARGET_PROFILES), default=DEFAULT_TARGET, help=f"Target profile (default: {DEFAULT_TARGET}; universal = shared AdGuard Windows, AdGuard browser-extension, and uBO subset)")
     parser.add_argument("--output", default=OUTPUT_DEFAULT, help=f"compiled filter path (default: {OUTPUT_DEFAULT})")
     parser.add_argument("--allow-lossy", action="store_true", help="explicitly publish only translatable rules and summarize omitted rules in the console")
     parser.add_argument("--allow-source-failures", action="store_true", help="explicitly allow publishing without sources that failed to download")
@@ -2145,9 +2115,8 @@ def main() -> int:
 
     tz_utc8 = dt.timezone(dt.timedelta(hours=8))
     timestamp = dt.datetime.now(tz_utc8).strftime("%Y-%m-%d %H:%M:%S")
-
     num_rules = len(rules)
-    header = f"""! Title: Adblock-Rule-Collection
+    header = f"""! Title: Adblock-Rule-Collection-Lite
 ! Description: 一个汇总了多个广告过滤器过滤规则的广告过滤器订阅，每20分钟更新一次，确保即时同步上游减少误杀
 ! Homepage: https://github.com/REIJI007/Adblock-Rule-Collection
 ! LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0
@@ -2166,7 +2135,7 @@ def main() -> int:
     )
     return 0
 
-urls = load_upstream_urls("main")
+urls = load_upstream_urls("lite")
 
 if __name__ == "__main__":
     raise SystemExit(main())

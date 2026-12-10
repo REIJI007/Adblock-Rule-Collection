@@ -3,9 +3,9 @@ name: AdGuard compiler runtime tests
 on:
   pull_request:
     paths:
-      - "scripts/tooling/adguard_compilers/**"
-      - "scripts/projections/validate_adguard_filters.mjs"
-      - "scripts/projections/validate_adguard_dns.mjs"
+      - "scripts/tooling/adguard-compilers/**"
+      - "scripts/projections/validate-adguard-filters.mjs"
+      - "scripts/projections/validate-adguard-dns.mjs"
       - "vendor/**"
       - ".github/workflows/AdGuard compiler runtime tests.yml"
       - ".github/workflows/Refresh AdGuard compiler runtime.yml"
@@ -32,25 +32,25 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          node --check scripts/tooling/adguard_compilers/common.mjs
-          node --check scripts/tooling/adguard_compilers/prepare.mjs
-          node --check scripts/tooling/adguard_compilers/build_bundle.mjs
-          node --check scripts/projections/validate_adguard_filters.mjs
-          node --check scripts/projections/validate_adguard_dns.mjs
+          node --check scripts/tooling/adguard-compilers/common.mjs
+          node --check scripts/tooling/adguard-compilers/prepare.mjs
+          node --check scripts/tooling/adguard-compilers/build-bundle.mjs
+          node --check scripts/projections/validate-adguard-filters.mjs
+          node --check scripts/projections/validate-adguard-dns.mjs
 
       - name: Prepare bundled offline runtime
         run: |
-          node scripts/tooling/adguard_compilers/prepare.mjs \
+          node scripts/tooling/adguard-compilers/prepare.mjs \
             --offline-only \
             --runtime-dir "$RUNNER_TEMP/adguard-offline-runtime"
 
       - name: Validate Main and Lite ABP outputs offline
         run: |
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
 
       - name: Validate Main and Lite DNS outputs offline
         run: |
-          node scripts/projections/validate_adguard_dns.mjs \
+          node scripts/projections/validate-adguard-dns.mjs \
             ADBLOCK_RULE_COLLECTION_DNS.txt \
             ADBLOCK_RULE_COLLECTION_DNS_Lite.txt

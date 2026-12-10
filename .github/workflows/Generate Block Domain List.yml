@@ -5,8 +5,8 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/Domain_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
   push:
     branches:
@@ -14,8 +14,8 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/Domain_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -48,13 +48,13 @@ jobs:
           python-version: '3.x'
 
       - name: Run DOMAIN projection semantic regression tests
-        run: python -m scripts.projections.Domain_projection --self-test
+        run: python scripts/projections/domain-projection.py --self-test
 
       - name: Generate Main DOMAIN list
         id: main_domain
         continue-on-error: true
         run: |
-          python -m scripts.projections.Domain_projection \
+          python scripts/projections/domain-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION.txt \
             --output-file ADBLOCK_RULE_COLLECTION_DOMAIN.txt \
             --title Adblock-Rule-Collection-Domain
@@ -63,7 +63,7 @@ jobs:
         id: lite_domain
         continue-on-error: true
         run: |
-          python -m scripts.projections.Domain_projection \
+          python scripts/projections/domain-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
             --output-file ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt \
             --title Adblock-Rule-Collection-Domain-Lite

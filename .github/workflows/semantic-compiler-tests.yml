@@ -3,18 +3,18 @@ name: Semantic compiler regression tests
 on:
   pull_request:
     paths:
-      - "scripts/generators/Adblock_Rule_Generator.py"
-      - "scripts/generators/Adblock_Rule_Generator_Lite.py"
-      - "scripts/core/universal_compat.py"
-      - "scripts/core/adguard_preprocessor.py"
-      - "scripts/core/upstream_sources.py"
-      - "scripts/core/upstream_source_classifier.py"
-      - "scripts/projections/projection_common.py"
-      - "scripts/projections/HOST_projection.py"
-      - "scripts/projections/HOST_ipv6_projection.py"
-      - "scripts/projections/Domain_projection.py"
-      - "scripts/projections/DNS_projection.py"
-      - "scripts/config/upstream_sources.json"
+      - "scripts/generators/adblock-rule-generator.py"
+      - "scripts/generators/adblock-rule-generator-lite.py"
+      - "scripts/core/universal-compat.py"
+      - "scripts/core/adguard-preprocessor.py"
+      - "scripts/core/upstream-sources.py"
+      - "scripts/core/upstream-source-classifier.py"
+      - "scripts/projections/projection-common.py"
+      - "scripts/projections/host-projection.py"
+      - "scripts/projections/host-ipv6-projection.py"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/dns-projection.py"
+      - "scripts/config/upstream-sources.json"
       - ".github/workflows/semantic-compiler-tests.yml"
       - ".github/workflows/semantic-compiler-lite-tests.yml"
   workflow_dispatch:
@@ -33,17 +33,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python source
-        run: python -m py_compile scripts/core/adguard_preprocessor.py scripts/generators/Adblock_Rule_Generator.py scripts/core/upstream_sources.py scripts/core/upstream_source_classifier.py scripts/core/universal_compat.py scripts/projections/projection_common.py scripts/projections/DNS_projection.py scripts/projections/HOST_projection.py scripts/projections/HOST_ipv6_projection.py scripts/projections/Domain_projection.py
+        run: python -m py_compile scripts/core/adguard-preprocessor.py scripts/generators/adblock-rule-generator.py scripts/core/upstream-sources.py scripts/core/upstream-source-classifier.py scripts/core/universal-compat.py scripts/projections/projection-common.py scripts/projections/dns-projection.py scripts/projections/host-projection.py scripts/projections/host-ipv6-projection.py scripts/projections/domain-projection.py
       - name: Run DNS projection regression checks
-        run: python -m scripts.projections.DNS_projection --self-test
+        run: python scripts/projections/dns-projection.py --self-test
       - name: Run semantic regression checks
-        run: python -m scripts.generators.Adblock_Rule_Generator --self-test
+        run: python scripts/generators/adblock-rule-generator.py --self-test
       - name: Run IPv4 Hosts projection regression checks
-        run: python -m scripts.projections.HOST_projection --self-test
+        run: python scripts/projections/host-projection.py --self-test
       - name: Run IPv6 Hosts projection regression checks
-        run: python -m scripts.projections.HOST_ipv6_projection --self-test
+        run: python scripts/projections/host-ipv6-projection.py --self-test
       - name: Run DOMAIN projection regression checks
-        run: python -m scripts.projections.Domain_projection --self-test
+        run: python scripts/projections/domain-projection.py --self-test
 
   live-source-compile:
     if: github.event_name == 'pull_request'
@@ -57,4 +57,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Main rules against live upstream sources
-        run: python -m scripts.generators.Adblock_Rule_Generator --target universal --output /tmp/semantic-compiled-filter.txt
+        run: python scripts/generators/adblock-rule-generator.py --target universal --output /tmp/semantic-compiled-filter.txt

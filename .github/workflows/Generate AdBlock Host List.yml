@@ -6,8 +6,8 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/HOST_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "scripts/projections/host-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock Host List.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -17,8 +17,8 @@ on:
     paths:
       - "ADBLOCK_RULE_COLLECTION.txt"
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/HOST_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "scripts/projections/host-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock Host List.yml"
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
         id: main_hosts
         continue-on-error: true
         run: |
-          python -m scripts.projections.HOST_projection \
+          python scripts/projections/host-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION.txt \
             --output-file ADBLOCK_RULE_COLLECTION_HOST.txt \
             --title Adblock-Rule-Collection-Host
@@ -59,7 +59,7 @@ jobs:
         id: lite_hosts
         continue-on-error: true
         run: |
-          python -m scripts.projections.HOST_projection \
+          python scripts/projections/host-projection.py \
             --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
             --output-file ADBLOCK_RULE_COLLECTION_HOST_Lite.txt \
             --title Adblock-Rule-Collection-Host-Lite

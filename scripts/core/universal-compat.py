@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """本模块定义 Main 与 Lite 生成器共用的 Universal 语法兼容契约。
 
-它在规则发布前充当保守的安全门，只接受多个声明目标共同支持的 ABP/EasyList 网络过滤语法及有限的基础 CSS 选择器；对于脚本注入、程序化 CSS、HTML 过滤和引擎专有修饰符等无法确认跨平台等价性的语法，会给出排除原因。
+Universal 不包含 Safari 内容拦截器目标：其 safari_cb_affinity 分组元数据无法保存在单一扁平订阅中。它在规则发布前充当保守的安全门，只接受所有 Universal 目标共同支持的 ABP/EasyList 网络过滤语法及有限的基础 CSS 选择器；对于脚本注入、程序化 CSS、HTML 过滤和引擎专有修饰符等无法确认跨平台等价性的语法，会给出排除原因。
 
 本模块不是 AdGuard、uBlock Origin 或任何浏览器过滤器解析器的完整实现；通过检查只表示规则符合项目当前定义的共同语法范围，并不构成所有运行时执行行为完全一致的证明。
 """
@@ -11,10 +11,15 @@ import re
 
 UNIVERSAL_TARGETS = (
     "adguard-windows",
-    "chromium",               # AdGuard 浏览器扩展中的 Chromium MV2 目标配置。
-    "firefox",                # AdGuard 浏览器扩展中的 Chromium MV2 目标配置。
-    "ublock-origin-chromium", # uBlock Origin 的 MV2 目标配置。
-    "ublock-origin-firefox",  # uBlock Origin 的 MV2 目标配置。
+    "chromium",               # AdGuard Chromium 扩展（MV2）。
+    "chromium-mv3",            # AdGuard Chromium 扩展（MV3）。
+    "edge",                    # AdGuard Edge 扩展（MV2）。
+    "edge-mv3",                # AdGuard Edge 扩展（MV3）。
+    "opera",                   # AdGuard Opera 扩展（MV2）。
+    "opera-mv3",               # AdGuard Opera 扩展（MV3）。
+    "firefox",                 # AdGuard Firefox 扩展。
+    "ublock-origin-chromium",  # uBlock Origin Chromium 扩展。
+    "ublock-origin-firefox",   # uBlock Origin Firefox 扩展。
 )
 
 _RESOURCE_TYPES = {
@@ -196,7 +201,7 @@ def _portable_regex(pattern: str) -> bool:
     return True
 
 def universal_rule_error(raw_rule: str) -> str | None:
-    """检查单条规则是否超出 AdGuard 与 uBlock Origin MV2 目标共同采用的兼容性契约。返回 None 表示该规则通过当前保守语法检查；返回原因字符串表示该规则应被排除并写入审计记录。通过检查不等于证明所有目标运行时的执行细节完全一致。"""
+    """检查单条规则是否超出 当前 Universal 目标集合（AdGuard Windows、AdGuard 浏览器扩展和 uBlock Origin 浏览器扩展）共同采用的兼容性契约。返回 None 表示该规则通过当前保守语法检查；返回原因字符串表示该规则应被排除并写入审计记录。通过检查不等于证明所有目标运行时的执行细节完全一致。"""
     line = raw_rule.strip()
     if not line:
         return None
