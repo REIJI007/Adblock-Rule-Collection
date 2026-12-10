@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import importlib
 import datetime as dt
 import ipaddress
 import json
@@ -31,22 +32,28 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.core.universal_compat import UNIVERSAL_TARGETS, universal_rule_error
-from scripts.core.upstream_source_classifier import SourceFormatDetectionError, classify_source_content
-from scripts.core.upstream_sources import load_upstream_urls
-from scripts.core.adguard_preprocessor import (
-    ADGUARD_COMPILER_CONDITION_FLAGS,
-    ADGUARD_DOCUMENTED_CONDITION_FLAGS,
-    KNOWN_CONDITION_FLAGS,
-    LEGACY_COMPATIBILITY_CONDITION_FLAGS,
-    PLATFORM_HINT_IDS,
-    TARGET_PROFILES,
-    UPSTREAM_COMPATIBILITY_CONDITION_FLAGS,
-    CompilationError,
-    target_condition_flags,
-)
+# 文件采用 kebab-case；通过 importlib 加载带连字符的模块名。
+_universal_compat = importlib.import_module("scripts.core.universal-compat")
+_upstream_source_classifier = importlib.import_module("scripts.core.upstream-source-classifier")
+_upstream_sources = importlib.import_module("scripts.core.upstream-sources")
+_adguard_preprocessor = importlib.import_module("scripts.core.adguard-preprocessor")
 
-OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION.txt"
+UNIVERSAL_TARGETS = _universal_compat.UNIVERSAL_TARGETS
+universal_rule_error = _universal_compat.universal_rule_error
+SourceFormatDetectionError = _upstream_source_classifier.SourceFormatDetectionError
+classify_source_content = _upstream_source_classifier.classify_source_content
+load_upstream_urls = _upstream_sources.load_upstream_urls
+ADGUARD_COMPILER_CONDITION_FLAGS = _adguard_preprocessor.ADGUARD_COMPILER_CONDITION_FLAGS
+ADGUARD_DOCUMENTED_CONDITION_FLAGS = _adguard_preprocessor.ADGUARD_DOCUMENTED_CONDITION_FLAGS
+KNOWN_CONDITION_FLAGS = _adguard_preprocessor.KNOWN_CONDITION_FLAGS
+LEGACY_COMPATIBILITY_CONDITION_FLAGS = _adguard_preprocessor.LEGACY_COMPATIBILITY_CONDITION_FLAGS
+PLATFORM_HINT_IDS = _adguard_preprocessor.PLATFORM_HINT_IDS
+TARGET_PROFILES = _adguard_preprocessor.TARGET_PROFILES
+UPSTREAM_COMPATIBILITY_CONDITION_FLAGS = _adguard_preprocessor.UPSTREAM_COMPATIBILITY_CONDITION_FLAGS
+CompilationError = _adguard_preprocessor.CompilationError
+target_condition_flags = _adguard_preprocessor.target_condition_flags
+
+OUTPUT_DEFAULT = "ADBLOCK-RULE-COLLECTION.txt"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18
@@ -2034,7 +2041,7 @@ def run_regression_tests() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile upstream blocklists into an AdGuard network filter with strict semantic compatibility checks.")
-    parser.add_argument("--target", choices=sorted(TARGET_PROFILES), default=DEFAULT_TARGET, help=f"Target profile (default: {DEFAULT_TARGET}; universal = shared AdGuard/uBO MV2 subset)")
+    parser.add_argument("--target", choices=sorted(TARGET_PROFILES), default=DEFAULT_TARGET, help=f"Target profile (default: {DEFAULT_TARGET}; universal = shared AdGuard Windows, AdGuard browser-extension, and uBO subset)")
     parser.add_argument("--output", default=OUTPUT_DEFAULT, help=f"compiled filter path (default: {OUTPUT_DEFAULT})")
     parser.add_argument("--allow-lossy", action="store_true", help="explicitly publish only translatable rules and summarize omitted rules in the console")
     parser.add_argument("--allow-source-failures", action="store_true", help="explicitly allow publishing without sources that failed to download")

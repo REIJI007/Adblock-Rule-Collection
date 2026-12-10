@@ -5,7 +5,7 @@ on:
     branches:
       - chore/bundle-adguard-compilers
     paths:
-      - "scripts/tooling/adguard_compilers/**"
+      - "scripts/tooling/adguard-compilers/**"
       - ".github/workflows/Refresh AdGuard compiler runtime.yml"
   schedule:
     - cron: "17 3 * * 1"
@@ -49,21 +49,21 @@ jobs:
           echo "TARGET_BRANCH=$target_branch" >> "$GITHUB_ENV"
 
       - name: Build offline snapshot from npm latest dist-tags
-        run: node scripts/tooling/adguard_compilers/build_bundle.mjs
+        run: node scripts/tooling/adguard-compilers/build-bundle.mjs
 
       - name: Prepare offline fallback runtime
         run: |
-          node scripts/tooling/adguard_compilers/prepare.mjs \
+          node scripts/tooling/adguard-compilers/prepare.mjs \
             --offline-only \
             --runtime-dir "$RUNNER_TEMP/adguard-offline-runtime"
 
       - name: Verify bundled compiler APIs and generated lists offline
         run: |
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
-          node scripts/projections/validate_adguard_dns.mjs \
-            ADBLOCK_RULE_COLLECTION_DNS.txt \
-            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION-Lite.txt
+          node scripts/projections/validate-adguard-dns.mjs \
+            ADBLOCK-RULE-COLLECTION-DNS.txt \
+            ADBLOCK-RULE-COLLECTION-DNS-Lite.txt
 
       - name: Commit and push snapshot
         id: commit

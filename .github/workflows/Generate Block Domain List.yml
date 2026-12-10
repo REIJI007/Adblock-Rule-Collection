@@ -3,19 +3,19 @@ name: Generate Block Domain List
 on:
   pull_request:
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/Domain_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
   push:
     branches:
       - main
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/Domain_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/domain-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -48,24 +48,24 @@ jobs:
           python-version: '3.x'
 
       - name: Run DOMAIN projection semantic regression tests
-        run: python -m scripts.projections.Domain_projection --self-test
+        run: python scripts/projections/domain-projection.py --self-test
 
       - name: Generate Main DOMAIN list
         id: main_domain
         continue-on-error: true
         run: |
-          python -m scripts.projections.Domain_projection \
-            --input-file ADBLOCK_RULE_COLLECTION.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN.txt \
+          python scripts/projections/domain-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-DOMAIN.txt \
             --title Adblock-Rule-Collection-Domain
 
       - name: Generate Lite DOMAIN list
         id: lite_domain
         continue-on-error: true
         run: |
-          python -m scripts.projections.Domain_projection \
-            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt \
+          python scripts/projections/domain-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION-Lite.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-DOMAIN-Lite.txt \
             --title Adblock-Rule-Collection-Domain-Lite
 
       - name: Require both DOMAIN projections to succeed
@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add ADBLOCK_RULE_COLLECTION_DOMAIN.txt ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt
+          git add ADBLOCK-RULE-COLLECTION-DOMAIN.txt ADBLOCK-RULE-COLLECTION-DOMAIN-Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

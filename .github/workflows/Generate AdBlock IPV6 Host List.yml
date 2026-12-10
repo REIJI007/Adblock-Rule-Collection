@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/HOST_ipv6_projection.py"
-      - "scripts/projections/HOST_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/host-ipv6-projection.py"
+      - "scripts/projections/host-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock IPV6 Host List.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -16,11 +16,11 @@ on:
     branches:
       - main
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/HOST_ipv6_projection.py"
-      - "scripts/projections/HOST_projection.py"
-      - "scripts/projections/projection_common.py"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/host-ipv6-projection.py"
+      - "scripts/projections/host-projection.py"
+      - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock IPV6 Host List.yml"
 
 permissions:
@@ -52,18 +52,18 @@ jobs:
         id: main_hosts_ipv6
         continue-on-error: true
         run: |
-          python -m scripts.projections.HOST_ipv6_projection \
-            --input-file ADBLOCK_RULE_COLLECTION.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
+          python scripts/projections/host-ipv6-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-HOST-IPV6.txt \
             --title Adblock-Rule-Collection-Host-IPV6
 
       - name: Generate Lite IPv6 Hosts
         id: lite_hosts_ipv6
         continue-on-error: true
         run: |
-          python -m scripts.projections.HOST_ipv6_projection \
-            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt \
+          python scripts/projections/host-ipv6-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION-Lite.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-HOST-IPV6-Lite.txt \
             --title Adblock-Rule-Collection-Host-IPV6-Lite
 
       - name: Require both IPv6 Hosts projections to succeed
@@ -85,9 +85,9 @@ jobs:
           import re
 
           files = {
-              "ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt":
+              "ADBLOCK-RULE-COLLECTION-HOST-IPV6.txt":
                   "#Title: Adblock-Rule-Collection-Host-IPV6",
-              "ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt":
+              "ADBLOCK-RULE-COLLECTION-HOST-IPV6-Lite.txt":
                   "#Title: Adblock-Rule-Collection-Host-IPV6-Lite",
           }
 
@@ -145,8 +145,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt \
-                  ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt
+          git add ADBLOCK-RULE-COLLECTION-HOST-IPV6.txt \
+                  ADBLOCK-RULE-COLLECTION-HOST-IPV6-Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

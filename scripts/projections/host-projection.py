@@ -3,21 +3,26 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import random
+import sys
 import re
 import time
 from typing import Iterable
 
-from .projection_common import (
-    _EXACT_HOST_PREFIX,
-    _EXACT_HOST_SUFFIX,
-    _active_rules,
-    _has_ancestor_or_self,
-    _is_ipv4_literal,
-    _rule_covers_host,
-)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+_projection_common = importlib.import_module("scripts.projections.projection-common")
+_EXACT_HOST_PREFIX = _projection_common._EXACT_HOST_PREFIX
+_EXACT_HOST_SUFFIX = _projection_common._EXACT_HOST_SUFFIX
+_active_rules = _projection_common._active_rules
+_has_ancestor_or_self = _projection_common._has_ancestor_or_self
+_is_ipv4_literal = _projection_common._is_ipv4_literal
+_rule_covers_host = _projection_common._rule_covers_host
 
 def project_hosts(lines: Iterable[str]) -> tuple[list[str], dict[str, int]]:
     """借助后缀索引查找，把主机名规则投影为 Hosts 输出。

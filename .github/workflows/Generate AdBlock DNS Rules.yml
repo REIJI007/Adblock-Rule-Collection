@@ -3,21 +3,21 @@ name: Generate AdBlock DNS Rules
 on:
   pull_request:
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/DNS_projection.py"
-      - "scripts/projections/projection_common.py"
-      - "scripts/projections/validate_adguard_filters.mjs"
-      - "scripts/projections/validate_adguard_dns.mjs"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/dns-projection.py"
+      - "scripts/projections/projection-common.py"
+      - "scripts/projections/validate-adguard-filters.mjs"
+      - "scripts/projections/validate-adguard-dns.mjs"
       - ".github/workflows/Generate AdBlock DNS Rules.yml"
   push:
     branches:
       - main
     paths:
-      - "ADBLOCK_RULE_COLLECTION.txt"
-      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
-      - "scripts/projections/DNS_projection.py"
-      - "scripts/projections/validate_adguard_dns.mjs"
+      - "ADBLOCK-RULE-COLLECTION.txt"
+      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "scripts/projections/dns-projection.py"
+      - "scripts/projections/validate-adguard-dns.mjs"
       - ".github/workflows/Generate AdBlock DNS Rules.yml"
   schedule:
     - cron: '*/20 * * * *'
@@ -60,11 +60,11 @@ jobs:
 
       - name: Validate Main ABP aggregate with AdGuard Filters Compiler
         run: |
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
 
       - name: Validate Lite ABP aggregate with AdGuard Filters Compiler
         run: |
-          node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION-Lite.txt
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -72,7 +72,7 @@ jobs:
           python-version: '3.x'
 
       - name: Run DNS projection semantic regression tests
-        run: python -m scripts.projections.DNS_projection --self-test
+        run: python scripts/projections/dns-projection.py --self-test
 
       - name: Generate Main DNS rules
         id: main_dns
@@ -80,9 +80,9 @@ jobs:
         env:
           DNS_MAX_REJECTION_RATIO: ${{ vars.DNS_MAX_REJECTION_RATIO }}
         run: |
-          python -m scripts.projections.DNS_projection \
-            --input-file ADBLOCK_RULE_COLLECTION.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_DNS.txt \
+          python scripts/projections/dns-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-DNS.txt \
             --title Adblock-Rule-Collection-DNS
 
       - name: Generate Lite DNS rules
@@ -91,9 +91,9 @@ jobs:
         env:
           DNS_MAX_REJECTION_RATIO: ${{ vars.DNS_MAX_REJECTION_RATIO }}
         run: |
-          python -m scripts.projections.DNS_projection \
-            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
-            --output-file ADBLOCK_RULE_COLLECTION_DNS_Lite.txt \
+          python scripts/projections/dns-projection.py \
+            --input-file ADBLOCK-RULE-COLLECTION-Lite.txt \
+            --output-file ADBLOCK-RULE-COLLECTION-DNS-Lite.txt \
             --title Adblock-Rule-Collection-DNS-Lite
 
       - name: Require both DNS projections to succeed
@@ -109,9 +109,9 @@ jobs:
 
       - name: Validate DNS output with AdGuard Hostlist Compiler
         run: |
-          node scripts/projections/validate_adguard_dns.mjs \
-            ADBLOCK_RULE_COLLECTION_DNS.txt \
-            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
+          node scripts/projections/validate-adguard-dns.mjs \
+            ADBLOCK-RULE-COLLECTION-DNS.txt \
+            ADBLOCK-RULE-COLLECTION-DNS-Lite.txt
 
       - name: Commit and safely push DNS rules
         if: github.event_name != 'pull_request'
@@ -120,7 +120,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK_RULE_COLLECTION_DNS.txt ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
+          git add ADBLOCK-RULE-COLLECTION-DNS.txt ADBLOCK-RULE-COLLECTION-DNS-Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

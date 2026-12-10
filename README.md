@@ -1,7 +1,7 @@
 # <h1 align="center">Adblock Rule Collection</h1>
 
 <p align="center">
-  多源广告过滤规则集合，自动整合、去重与转换规则。
+  面向 AdGuard for Windows、AdGuard 浏览器扩展和 uBlock Origin 浏览器扩展的通用广告过滤规则集合，自动整合、去重与转换规则。
 </p>
 
 <p align="center">
@@ -14,12 +14,16 @@
 
 | 类型 | 完整版 | 精简版 |
 |---|---|---|
-| ADBLOCK | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_Lite.txt) |
-| DNS | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DNS_Lite.txt) |
-| Hosts | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST_Lite.txt) |
-| Hosts IPv6 | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt) |
-| DOMAIN | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt) |
+| ADBLOCK | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-Lite.txt) |
+| DNS | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-DNS.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-DNS-Lite.txt) |
+| Hosts | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-HOST.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-HOST-Lite.txt) |
+| Hosts IPv6 | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-HOST-IPV6.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-HOST-IPV6-Lite.txt) |
+| DOMAIN | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-DOMAIN.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK-RULE-COLLECTION-DOMAIN-Lite.txt) |
 
+
+## 兼容范围
+
+主产物采用跨引擎通用语法，覆盖 AdGuard for Windows、AdGuard Chromium / Edge / Opera（MV2 与 MV3）、Firefox、Safari 浏览器扩展，以及 uBlock Origin Chromium / Firefox 扩展。平台专有语法会被排除，以保持单一订阅的兼容性。
 
 ## 规则来源
 

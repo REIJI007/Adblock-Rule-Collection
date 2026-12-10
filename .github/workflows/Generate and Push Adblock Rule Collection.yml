@@ -44,7 +44,7 @@ jobs:
         pip install requests aiohttp  # 安装requests和aiohttp库
 
     - name: Run Adblock Rule Generator
-      run: python -m scripts.generators.Adblock_Rule_Generator --target universal  # 生成跨引擎通用规则（AdGuard Windows + AdGuard MV2 + uBO MV2）
+      run: python scripts/generators/adblock-rule-generator.py --target universal  # 生成跨引擎通用规则（AdGuard Windows + AdGuard browser extensions (MV2/MV3) + uBO browser extensions）
 
     - name: Set up Node.js for AdGuard Filters Compiler
       uses: actions/setup-node@v4
@@ -55,7 +55,7 @@ jobs:
       run: node scripts/tooling/adguard_compilers/prepare.mjs --github-env "$GITHUB_ENV"
 
     - name: Validate generated Main ABP rules with AdGuard Filters Compiler
-      run: node scripts/projections/validate_adguard_filters.mjs ADBLOCK_RULE_COLLECTION.txt
+      run: node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
 
     - name: Commit and safely push changes
       id: push_changes  # 设置步骤ID以供后续引用
@@ -64,7 +64,7 @@ jobs:
         set -euo pipefail
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add ADBLOCK_RULE_COLLECTION.txt
+        git add ADBLOCK-RULE-COLLECTION.txt
         if git diff --cached --quiet; then
           echo "No changes to commit."
           exit 0
