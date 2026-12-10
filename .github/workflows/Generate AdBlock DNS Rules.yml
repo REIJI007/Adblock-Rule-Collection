@@ -9,7 +9,7 @@ on:
       - "scripts/projections/projection-common.py"
       - "scripts/projections/validate-adguard-filters.mjs"
       - "scripts/projections/validate-adguard-dns.mjs"
-      - ".github/workflows/GenerateAdBlockDNSRules.yml"
+      - ".github/workflows/Generate AdBlock DNS Rules.yml"
   push:
     branches:
       - main
@@ -18,7 +18,7 @@ on:
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/dns-projection.py"
       - "scripts/projections/validate-adguard-dns.mjs"
-      - ".github/workflows/GenerateAdBlockDNSRules.yml"
+      - ".github/workflows/Generate AdBlock DNS Rules.yml"
   schedule:
     - cron: '*/20 * * * *'
   workflow_dispatch:

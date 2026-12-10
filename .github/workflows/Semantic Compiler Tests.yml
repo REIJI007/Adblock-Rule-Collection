@@ -15,8 +15,8 @@ on:
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/dns-projection.py"
       - "scripts/config/upstream-sources.json"
-      - ".github/workflows/SemanticCompilerTests.yml"
-      - ".github/workflows/SemanticCompilerLiteTests.yml"
+      - ".github/workflows/Semantic Compiler Tests.yml"
+      - ".github/workflows/Semantic Compiler Lite Tests.yml"
   workflow_dispatch:
 
 permissions:

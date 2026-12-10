@@ -7,7 +7,7 @@ on:
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/projection-common.py"
-      - ".github/workflows/GenerateBlockDomainList.yml"
+      - ".github/workflows/Generate Block Domain List.yml"
   push:
     branches:
       - main
@@ -16,7 +16,7 @@ on:
       - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/projection-common.py"
-      - ".github/workflows/GenerateBlockDomainList.yml"
+      - ".github/workflows/Generate Block Domain List.yml"
   schedule:
     - cron: '*/20 * * * *'
   workflow_dispatch:
