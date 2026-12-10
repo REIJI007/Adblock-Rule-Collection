@@ -1489,6 +1489,8 @@ def run_regression_tests() -> None:
         "!#if adguard_app_windows\n||windows-only.example^\n!#endif\n"
         "!#if ext_ublock\n||ubo-only.example^\n!#endif\n"
         "!#if ext_chromium_mv3\n||mv3-only.example^\n!#endif\n"
+        "!#if ext_edge_mv3\n||edge-mv3-only.example^\n!#endif\n"
+        "!#if ext_opera_mv3\n||opera-mv3-only.example^\n!#endif\n"
     )
     universal_lines = expand_filter_preprocessor_universal(
         universal_source, universal_text,
@@ -1607,6 +1609,29 @@ def run_regression_tests() -> None:
           evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("chromium")), False)
     check("universal does not enable the short MV3 flag",
           evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("universal")), False)
+    check("documented AdGuard condition constants are cataloged",
+          ADGUARD_DOCUMENTED_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("official compiler-specific condition constants are cataloged",
+          ADGUARD_COMPILER_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("all observed upstream compatibility identifiers are cataloged",
+          UPSTREAM_COMPATIBILITY_CONDITION_FLAGS.issubset(KNOWN_CONDITION_FLAGS), True)
+    check("PLATFORM hint IDs are separately cataloged from !#if constants",
+          "ext_chromium_mv3" in PLATFORM_HINT_IDS and "ext_chromium_mv3" in KNOWN_CONDITION_FLAGS, True)
+    check("official AdGuard product profiles are represented",
+          {"adguard-windows", "adguard-mac", "adguard-android", "adguard-ios", "adguard-cli",
+           "chromium", "chromium-mv3", "edge", "edge-mv3", "opera", "opera-mv3",
+           "firefox", "safari", "android-content-blocker", "ublock-origin-chromium"}.issubset(TARGET_PROFILES), True)
+    check("Edge MV3 receives both Edge-specific and Chromium-MV3 conditions",
+          evaluate_filter_condition(
+              "adguard_ext_edge_mv3 && adguard_ext_chromium_mv3 && ext_chromium_mv3 && ext_edge_mv3 && !ext_opera_mv3",
+              target_condition_flags("edge-mv3")), True)
+    check("Opera MV3 receives both Opera-specific and Chromium-MV3 conditions",
+          evaluate_filter_condition(
+              "adguard_ext_opera_mv3 && adguard_ext_chromium_mv3 && ext_chromium_mv3 && ext_opera_mv3 && !ext_edge_mv3",
+              target_condition_flags("opera-mv3")), True)
+    check("AdGuard CoreLibs and HTML capability flags match the CLI profile",
+          evaluate_filter_condition("adguard_corelibs && cap_html_filtering && adguard_app_cli",
+                                   target_condition_flags("adguard-cli")), True)
     check("uBlock-only and development-build conditions are false for AdGuard output",
           evaluate_filter_condition("ext_ublock || ext_ubol || ext_abp || ext_devbuild", target_condition_flags("chromium-mv3")), False)
     check("literal false preprocessor condition is evaluated", evaluate_filter_condition("false", target_condition_flags("chromium-mv3")), False)
