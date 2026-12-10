@@ -9,8 +9,8 @@ on:
       - "vendor/**"
       - ".github/workflows/AdGuard Compiler Runtime Tests.yml"
       - ".github/workflows/Refresh AdGuard Compiler Runtime.yml"
-      - ".github/workflows/GenerateAndPushAdblockRuleCollection.yml"
-      - ".github/workflows/GenerateAndPushAdblockRuleCollectionLite.yml"
+      - ".github/workflows/Generate and Push Adblock Rule Collection.yml"
+      - ".github/workflows/Generate and Push Adblock Rule Collection Lite.yml"
       - ".github/workflows/Generate AdBlock DNS Rules.yml"
   workflow_dispatch:
 
