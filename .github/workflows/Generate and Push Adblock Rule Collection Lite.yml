@@ -7,7 +7,7 @@ on:
     branches:
       - main  # 确保在main分支上运行
     paths-ignore:
-      - "ADBLOCK_RULE_COLLECTION*.txt"
+      - "ADBLOCK-RULE-COLLECTION*.txt"
   workflow_dispatch:  # 允许手动触发工作流
 
 permissions:
