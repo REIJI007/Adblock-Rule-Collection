@@ -1297,7 +1297,7 @@ def compile_fetched_sources(
             summary.input_lines_skipped_by_target = summary.input_lines
             summary.target_skip_reason = (
                 "CNAME-uncloaking requires DNS resolution context and has no shared "
-                "equivalent in the selected browser MV2 engines."
+                "equivalent across the configured AdGuard Windows, browser-extension, and uBlock Origin targets."
             )
             continue
 
@@ -1492,6 +1492,7 @@ def run_regression_tests() -> None:
 
     universal_source = Source("https://example.invalid/universal.txt", "adblock")
     universal_text = (
+        "!#safari_cb_affinity(test-group)\n"
         "||shared.example^\n"
         "!#if adguard_app_windows\n||windows-only.example^\n!#endif\n"
         "!#if ext_ublock\n||ubo-only.example^\n!#endif\n"
@@ -1503,7 +1504,9 @@ def run_regression_tests() -> None:
         universal_source, universal_text,
         {universal_source.url: (universal_source, universal_text)},
     )
-    check("universal preprocessing keeps only lines active in every target profile",
+    check("universal excludes Safari because content-blocker affinity cannot be flattened",
+          "safari" not in UNIVERSAL_TARGETS, True)
+    check("universal preprocessing strips Safari affinity metadata and keeps common rules",
           [item.text.strip() for item in universal_lines], ["||shared.example^"])
 
     try:

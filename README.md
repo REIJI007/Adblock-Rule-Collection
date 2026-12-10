@@ -23,7 +23,7 @@
 
 ## 兼容范围
 
-主产物采用跨引擎通用语法，覆盖 AdGuard for Windows、AdGuard Chromium / Edge / Opera（MV2 与 MV3）、Firefox、Safari 浏览器扩展，以及 uBlock Origin Chromium / Firefox 扩展。平台专有语法会被排除，以保持单一订阅的兼容性。
+主产物采用跨引擎通用语法，覆盖 AdGuard for Windows、AdGuard Chromium / Edge / Opera（MV2 与 MV3）、Firefox 浏览器扩展，以及 uBlock Origin Chromium / Firefox 扩展。Safari 内容拦截器不纳入单一通用产物：其 safari_cb_affinity 分组元数据无法在扁平订阅中保留。其他平台专有语法也会被排除，以保持单一订阅的兼容性。
 
 ## 规则来源
 
