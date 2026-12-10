@@ -74,7 +74,7 @@ KNOWN_CONDITION_FLAGS = {
     "adguard_app_ios", "adguard_app_cli", "adguard_ext_safari",
     "adguard_ext_chromium", "adguard_ext_chromium_mv3", "adguard_ext_firefox",
     "adguard_ext_edge", "adguard_ext_edge_mv3", "adguard_ext_opera",
-    "adguard_ext_opera_mv3", "adguard_ext_android_cb", "ext_ublock",
+    "adguard_ext_opera_mv3", "adguard_ext_android_cb", "ext_chromium_mv3", "ext_ublock",
     "ext_ubol", "ext_abp", "ext_safari", "ext_devbuild", "env_mobile", "env_safari", "env_chromium",
     "env_firefox", "env_edge", "env_mv3", "env_legacy",
     "cap_html_filtering", "cap_ipaddress", "cap_user_stylesheet",
@@ -93,7 +93,7 @@ TARGET_PROFILES = {
         "cap_user_stylesheet": True,
     },
     "chromium-mv3": {
-        "adguard": True, "adguard_ext_chromium_mv3": True, "env_chromium": True,
+        "adguard": True, "adguard_ext_chromium_mv3": True, "ext_chromium_mv3": True, "env_chromium": True,
         "cap_user_stylesheet": True,
     },
     "firefox": {
@@ -1574,6 +1574,7 @@ def run_regression_tests() -> None:
         "||shared.example^\n"
         "!#if adguard_app_windows\n||windows-only.example^\n!#endif\n"
         "!#if ext_ublock\n||ubo-only.example^\n!#endif\n"
+        "!#if ext_chromium_mv3\n||mv3-only.example^\n!#endif\n"
     )
     universal_lines = expand_filter_preprocessor_universal(
         universal_source, universal_text,
@@ -1684,8 +1685,14 @@ def run_regression_tests() -> None:
         raise AssertionError("ambiguous source content must not be guessed")
     check("Chromium MV2 preprocessor condition evaluates true",
           evaluate_filter_condition("adguard && adguard_ext_chromium && !adguard_ext_safari", target_condition_flags("chromium")), True)
-    check("Chromium MV3 gets the MV3 condition, not the MV2 condition",
+    check("Chromium MV3 gets the legacy MV3 condition, not the MV2 condition",
           evaluate_filter_condition("adguard_ext_chromium_mv3 && !adguard_ext_chromium", target_condition_flags("chromium-mv3")), True)
+    check("AdGuard short Chromium MV3 flag is recognized",
+          evaluate_filter_condition("ext_chromium_mv3 && !adguard_ext_chromium", target_condition_flags("chromium-mv3")), True)
+    check("Chromium MV2 does not enable the short MV3 flag",
+          evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("chromium")), False)
+    check("universal does not enable the short MV3 flag",
+          evaluate_filter_condition("ext_chromium_mv3", target_condition_flags("universal")), False)
     check("uBlock-only and development-build conditions are false for AdGuard output",
           evaluate_filter_condition("ext_ublock || ext_ubol || ext_abp || ext_devbuild", target_condition_flags("chromium-mv3")), False)
     check("literal false preprocessor condition is evaluated", evaluate_filter_condition("false", target_condition_flags("chromium-mv3")), False)
