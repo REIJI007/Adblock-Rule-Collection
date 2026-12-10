@@ -52,7 +52,7 @@ jobs:
         node-version: "22.23.5"
 
     - name: Prepare AdGuard compiler runtime (latest with offline fallback)
-      run: node scripts/tooling/adguard_compilers/prepare.mjs --github-env "$GITHUB_ENV"
+      run: node scripts/tooling/adguard-compilers/prepare.mjs --github-env "$GITHUB_ENV"
 
     - name: Validate generated Main ABP rules with AdGuard Filters Compiler
       run: node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
