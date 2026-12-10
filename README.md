@@ -1,8 +1,5 @@
 # <h1 align="center">Adblock Rule Collection</h1>
 
-<p align="center">
-  面向 AdGuard for Windows、AdGuard 浏览器扩展和 uBlock Origin 浏览器扩展的通用广告过滤规则集合，自动整合、去重与转换规则。
-</p>
 
 <p align="center">
   <img src="https://img.shields.io/github/stars/REIJI007/Adblock-Rule-Collection?style=flat-square" alt="Stars">
@@ -20,10 +17,6 @@
 | Hosts IPv6 | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST_IPV6.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_HOST_IPV6_Lite.txt) |
 | DOMAIN | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN.txt) | [订阅](https://raw.githubusercontent.com/REIJI007/Adblock-Rule-Collection/main/ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt) |
 
-
-## 兼容范围
-
-主产物采用跨引擎通用语法，覆盖 AdGuard for Windows、AdGuard Chromium / Edge / Opera（MV2 与 MV3）、Firefox 浏览器扩展，以及 uBlock Origin Chromium / Firefox 扩展。Safari 内容拦截器不纳入单一通用产物：其 safari_cb_affinity 分组元数据无法在扁平订阅中保留。其他平台专有语法也会被排除，以保持单一订阅的兼容性。
 
 ## 规则来源
 
