@@ -55,7 +55,7 @@ jobs:
       run: node scripts/tooling/adguard-compilers/prepare.mjs --github-env "$GITHUB_ENV"
 
     - name: Validate generated Main ABP rules with AdGuard Filters Compiler
-      run: node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
+      run: node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION.txt
 
     - name: Commit and safely push changes
       id: push_changes  # 设置步骤ID以供后续引用
@@ -64,7 +64,7 @@ jobs:
         set -euo pipefail
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add ADBLOCK-RULE-COLLECTION.txt
+        git add ADBLOCK_RULE_COLLECTION.txt
         if git diff --cached --quiet; then
           echo "No changes to commit."
           exit 0

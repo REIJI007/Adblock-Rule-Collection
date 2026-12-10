@@ -53,7 +53,7 @@ UPSTREAM_COMPATIBILITY_CONDITION_FLAGS = _adguard_preprocessor.UPSTREAM_COMPATIB
 CompilationError = _adguard_preprocessor.CompilationError
 target_condition_flags = _adguard_preprocessor.target_condition_flags
 
-OUTPUT_DEFAULT = "ADBLOCK-RULE-COLLECTION.txt"
+OUTPUT_DEFAULT = "ADBLOCK_RULE_COLLECTION.txt"
 DEFAULT_TARGET = "universal"
 FETCH_WORKERS = 12
 FETCH_TIMEOUT_SECONDS = 18

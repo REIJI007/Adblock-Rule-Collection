@@ -59,11 +59,11 @@ jobs:
 
       - name: Verify bundled compiler APIs and generated lists offline
         run: |
-          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION.txt
-          node scripts/projections/validate-adguard-filters.mjs ADBLOCK-RULE-COLLECTION-Lite.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
           node scripts/projections/validate-adguard-dns.mjs \
-            ADBLOCK-RULE-COLLECTION-DNS.txt \
-            ADBLOCK-RULE-COLLECTION-DNS-Lite.txt
+            ADBLOCK_RULE_COLLECTION_DNS.txt \
+            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
 
       - name: Commit and push snapshot
         id: commit

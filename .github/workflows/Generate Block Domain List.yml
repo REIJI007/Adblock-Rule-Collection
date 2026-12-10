@@ -3,8 +3,8 @@ name: Generate Block Domain List
 on:
   pull_request:
     paths:
-      - "ADBLOCK-RULE-COLLECTION.txt"
-      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
@@ -12,8 +12,8 @@ on:
     branches:
       - main
     paths:
-      - "ADBLOCK-RULE-COLLECTION.txt"
-      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/domain-projection.py"
       - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate Block Domain List.yml"
@@ -55,8 +55,8 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/projections/domain-projection.py \
-            --input-file ADBLOCK-RULE-COLLECTION.txt \
-            --output-file ADBLOCK-RULE-COLLECTION-DOMAIN.txt \
+            --input-file ADBLOCK_RULE_COLLECTION.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN.txt \
             --title Adblock-Rule-Collection-Domain
 
       - name: Generate Lite DOMAIN list
@@ -64,8 +64,8 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/projections/domain-projection.py \
-            --input-file ADBLOCK-RULE-COLLECTION-Lite.txt \
-            --output-file ADBLOCK-RULE-COLLECTION-DOMAIN-Lite.txt \
+            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt \
             --title Adblock-Rule-Collection-Domain-Lite
 
       - name: Require both DOMAIN projections to succeed
@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add ADBLOCK-RULE-COLLECTION-DOMAIN.txt ADBLOCK-RULE-COLLECTION-DOMAIN-Lite.txt
+          git add ADBLOCK_RULE_COLLECTION_DOMAIN.txt ADBLOCK_RULE_COLLECTION_DOMAIN_Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "ADBLOCK-RULE-COLLECTION.txt"
-      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/host-projection.py"
       - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock Host List.yml"
@@ -15,8 +15,8 @@ on:
     branches:
       - main
     paths:
-      - "ADBLOCK-RULE-COLLECTION.txt"
-      - "ADBLOCK-RULE-COLLECTION-Lite.txt"
+      - "ADBLOCK_RULE_COLLECTION.txt"
+      - "ADBLOCK_RULE_COLLECTION_Lite.txt"
       - "scripts/projections/host-projection.py"
       - "scripts/projections/projection-common.py"
       - ".github/workflows/Generate AdBlock Host List.yml"
@@ -51,8 +51,8 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/projections/host-projection.py \
-            --input-file ADBLOCK-RULE-COLLECTION.txt \
-            --output-file ADBLOCK-RULE-COLLECTION-HOST.txt \
+            --input-file ADBLOCK_RULE_COLLECTION.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST.txt \
             --title Adblock-Rule-Collection-Host
 
       - name: Generate Lite IPv4 Hosts
@@ -60,8 +60,8 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/projections/host-projection.py \
-            --input-file ADBLOCK-RULE-COLLECTION-Lite.txt \
-            --output-file ADBLOCK-RULE-COLLECTION-HOST-Lite.txt \
+            --input-file ADBLOCK_RULE_COLLECTION_Lite.txt \
+            --output-file ADBLOCK_RULE_COLLECTION_HOST_Lite.txt \
             --title Adblock-Rule-Collection-Host-Lite
 
       - name: Require both IPv4 Hosts projections to succeed
@@ -83,9 +83,9 @@ jobs:
           import re
 
           files = {
-              "ADBLOCK-RULE-COLLECTION-HOST.txt":
+              "ADBLOCK_RULE_COLLECTION_HOST.txt":
                   "#Title: Adblock-Rule-Collection-Host",
-              "ADBLOCK-RULE-COLLECTION-HOST-Lite.txt":
+              "ADBLOCK_RULE_COLLECTION_HOST_Lite.txt":
                   "#Title: Adblock-Rule-Collection-Host-Lite",
           }
 
@@ -143,8 +143,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ADBLOCK-RULE-COLLECTION-HOST.txt \
-                  ADBLOCK-RULE-COLLECTION-HOST-Lite.txt
+          git add ADBLOCK_RULE_COLLECTION_HOST.txt \
+                  ADBLOCK_RULE_COLLECTION_HOST_Lite.txt
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
