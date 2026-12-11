@@ -1,5 +1,5 @@
 /**
- * Shared package installation and runtime verification helpers for the bundled AdGuard compilers.
+ * 用于安装软件包并验证捆绑版 AdGuard 编译器运行时的共享辅助函数。
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -66,7 +66,7 @@ export async function installPackages(runtimeRoot, versions) {
             "utf8",
         );
 
-        // Keep both compilers in isolated dependency trees to prevent transitive-version conflicts.
+        // 将两个编译器安装到相互隔离的依赖树中，避免传递依赖版本冲突。
         execFileSync("npm", [
             "install",
             "--prefix", prefix,

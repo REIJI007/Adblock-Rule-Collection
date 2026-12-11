@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Select a verified online AdGuard compiler runtime or the repository's offline snapshot.
+ * 选择经过验证的在线 AdGuard 编译器运行时，或使用仓库中的离线快照。
  *
- * Online packages are installed into isolated temporary dependency trees. If registry access,
- * installation, integrity verification, or the expected public API check fails, the complete
- * bundled pair is used instead.
+ * 在线软件包会安装到彼此隔离的临时依赖树中。如果注册表访问、安装、完整性校验
+ * 或预期的公开 API 检查失败，则改用完整的捆绑版本。
  */
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, mkdir, appendFile } from "node:fs/promises";

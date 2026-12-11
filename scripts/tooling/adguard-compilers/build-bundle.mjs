@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Build the repository's offline fallback snapshot from the current npm latest dist-tags.
- * The resulting archive contains both compilers and their complete production dependency trees.
+ * 根据当前 npm latest dist-tags 构建仓库的离线回退快照。
+ * 生成的归档包含两个编译器及其完整的生产依赖树。
  */
 import { createHash } from "node:crypto";
 import {
@@ -68,13 +68,13 @@ async function collectPackages(nodeModulesRoot) {
                     licensePath: path.relative(nodeModulesRoot, current).split(path.sep).join("/") + "/",
                 });
             } catch {
-                // Ignore non-package directories under node_modules.
+                // 忽略 node_modules 下不属于软件包的目录。
             }
             const nested = path.join(current, "node_modules");
             try {
                 await visit(nested);
             } catch {
-                // Packages without nested dependencies are expected.
+                // 软件包没有嵌套依赖属于正常情况。
             }
         }
     }

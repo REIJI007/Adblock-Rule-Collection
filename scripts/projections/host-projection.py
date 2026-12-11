@@ -274,7 +274,7 @@ def run_self_tests() -> int:
 
 
 def generate_hosts_file(input_file: str, output_file: str, title: str) -> tuple[list[str], dict[str, int]]:
-    """Project one Main or Lite ABP input into an IPv4 Hosts file."""
+    """将 Main 或 Lite ABP 输入投影为 IPv4 Hosts 文件。"""
     source = Path(input_file)
     if not source.is_file():
         raise FileNotFoundError(f"Missing input file: {input_file}")

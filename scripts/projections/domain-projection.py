@@ -232,7 +232,7 @@ def run_self_tests() -> int:
 
 
 def generate_domain_file(input_file: str, output_file: str, title: str) -> tuple[list[str], dict[str, int]]:
-    """Project one Main or Lite ABP input into a pure domain blocklist."""
+    """将 Main 或 Lite ABP 输入投影为纯域名封禁列表。"""
     source = Path(input_file)
     if not source.is_file():
         raise FileNotFoundError(f"Missing input file: {input_file}")

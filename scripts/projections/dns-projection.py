@@ -880,7 +880,7 @@ def generate_dns_projection(
     output_path: str,
     title: str,
 ):
-    """Compile one Main or Lite ABP aggregate into a separate DNS list."""
+    """将单份 Main 或 Lite ABP 聚合规则编译为独立的 DNS 规则列表。"""
     result = compile_file(input_path, output_path, title)
     validate_generated_document(result)
 
