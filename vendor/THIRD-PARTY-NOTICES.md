@@ -13,8 +13,8 @@ The two primary compiler license texts are also copied into this directory.
 | filters | @adguard/diff-builder | 1.1.4 | MIT |
 | filters | @adguard/ecss-tree | 2.0.1 | MIT |
 | filters | @adguard/extended-css | 2.2.0 | GPL-3.0 |
-| filters | @adguard/filters-compiler | 4.1.0 | UNSPECIFIED |
-| filters | @adguard/filters-downloader | 3.0.1 | GPL-3.0 |
+| filters | @adguard/filters-compiler | 4.2.0 | UNSPECIFIED |
+| filters | @adguard/filters-downloader | 3.1.0 | GPL-3.0 |
 | filters | @adguard/logger | 2.0.0 | MIT |
 | filters | @adguard/logger | 2.0.1 | MIT |
 | filters | @adguard/scriptlets | 2.5.1 | GPL-3.0 |
@@ -24,7 +24,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | @tootallnate/once | 2.0.1 | MIT |
 | filters | @types/trusted-types | 2.0.7 | MIT |
 | filters | abab | 2.0.6 | BSD-3-Clause |
-| filters | acorn | 8.19.0 | MIT |
+| filters | acorn | 8.19.2 | MIT |
 | filters | acorn-globals | 7.0.1 | MIT |
 | filters | acorn-walk | 8.3.5 | MIT |
 | filters | agent-base | 6.0.2 | MIT |
@@ -63,7 +63,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | esutils | 2.0.3 | BSD-2-Clause |
 | filters | fast-deep-equal | 3.1.3 | MIT |
 | filters | fast-uri | 3.1.9 | BSD-3-Clause |
-| filters | form-data | 4.0.6 | MIT |
+| filters | form-data | 4.0.7 | MIT |
 | filters | function-bind | 1.1.2 | MIT |
 | filters | get-intrinsic | 1.3.0 | MIT |
 | filters | get-proto | 1.0.1 | MIT |
@@ -91,7 +91,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | json-schema-traverse | 1.0.0 | MIT |
 | filters | json5 | 2.2.3 | MIT |
 | filters | kind-of | 6.0.3 | MIT |
-| filters | lru-cache | 11.5.4 | BlueOak-1.0.0 |
+| filters | lru-cache | 11.6.0 | BlueOak-1.0.0 |
 | filters | map-obj | 4.3.0 | MIT |
 | filters | math-intrinsics | 1.1.0 | MIT |
 | filters | md5 | 2.3.0 | BSD-3-Clause |
@@ -130,7 +130,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | whatwg-encoding | 2.0.0 | MIT |
 | filters | whatwg-mimetype | 3.0.0 | MIT |
 | filters | whatwg-url | 12.0.1 | MIT |
-| filters | ws | 8.23.1 | MIT |
+| filters | ws | 8.23.2 | MIT |
 | filters | xml-name-validator | 4.0.0 | Apache-2.0 |
 | filters | xmlchars | 2.2.0 | MIT |
 | filters | zod | 3.24.4 | MIT |
@@ -140,7 +140,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | @adguard/hostlist-compiler | 3.0.0 | GPL-3.0 |
 | hostlist | @babel/code-frame | 7.29.17 | MIT |
 | hostlist | @babel/helper-validator-identifier | 7.29.17 | MIT |
-| hostlist | @babel/runtime | 7.29.17 | MIT |
+| hostlist | @babel/runtime | 7.29.19 | MIT |
 | hostlist | ajv | 6.12.6 | MIT |
 | hostlist | ansi-regex | 5.0.1 | MIT |
 | hostlist | ansi-styles | 3.2.1 | MIT |
@@ -188,7 +188,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | strip-ansi | 6.0.1 | MIT |
 | hostlist | supports-color | 5.5.0 | MIT |
 | hostlist | tldts | 7.0.28 | MIT |
-| hostlist | tldts-core | 7.6.6 | MIT |
+| hostlist | tldts-core | 7.6.8 | MIT |
 | hostlist | uri-js | 4.4.1 | BSD-2-Clause |
 | hostlist | which-module | 2.0.1 | ISC |
 | hostlist | wrap-ansi | 6.2.0 | MIT |
