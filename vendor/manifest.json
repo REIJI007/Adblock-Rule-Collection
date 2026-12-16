@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "node_version": "v22.23.5",
+  "packages": {
+    "filtersCompiler": {
+      "name": "@adguard/filters-compiler",
+      "version": "4.2.0",
+      "entrypoint": "filters/node_modules/@adguard/filters-compiler/"
+    },
+    "hostlistCompiler": {
+      "name": "@adguard/hostlist-compiler",
+      "version": "3.0.0",
+      "entrypoint": "hostlist/node_modules/@adguard/hostlist-compiler/"
+    }
+  },
+  "archive": {
+    "file": "runtime.tar.gz",
+    "size_bytes": 11094291,
+    "sha256": "d7bf48298f9194c7837226b391608f8e99f2c2c4a668f84403ac5abd775b8cd4",
+    "sha512": "bDGzshucDTHybnJxWMIHaGpLEFlE1CHB/2V1Xg6jvE5Wt1bzx3029SBpseVbZAVb1YPj8k6clusCybPFma8atA=="
+  },
+  "package_count": 188
+}
