@@ -3,8 +3,8 @@
 ! Homepage: https://github.com/REIJI007/Adblock-Rule-Collection
 ! LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0
 ! LICENSE2: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-CC-BY-NC-SA 4.0
-! Generated: 2026-12-21 14:28:32 (UTC+8)
-! Total rules: 1415469
+! Generated: 2026-12-21 16:44:07 (UTC+8)
+! Total rules: 1415507
 
 ###AC_ad
 ###AD_160
@@ -26498,6 +26498,7 @@
 /js/profitwell.js
 /js/ptn/*.js?_=$domain=depositfiles.com|dfiles.eu|dfiles.ru
 /js/push.js$domain=site.ua|gorod24.online|ytro.news|vz.ru|infostart.hu|massaget.kz|uchubiz.com|emisorasunidas.com
+/js/push.js$domain=site.ua|gorod24.online|ytro.news|vz.ru|infostart.hu|massaget.kz|uchubiz.com|emisorasunidas.com|memurlar.net
 /js/pushjs/1.0.0/subscriber.js
 /js/pushsubscribe.js
 /js/re-ads-
@@ -61699,6 +61700,7 @@
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=sportnews.to
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=sportskeeda.com
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=srvy.ninja
+@@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=starballtv15.blogspot.com
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=starcima.com
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=stockstracker.com
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=storage.googleapiscdn.com|stream.googleapiscdn.com|animevietsub.id
@@ -63498,6 +63500,7 @@
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=softonic.com
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=soranews24.com
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=standard.co.uk
+@@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=starballtv15.blogspot.com
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=talksport.com
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=techypopat.in
 @@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=telex.hu
@@ -464861,6 +464864,9 @@ lepoint.fr##.social-sondage
 lepoint.fr,lpnt.fr##.slotkam
 lequipe.fr##.didomi-regular-notice
 lequipe.fr##.stickyBanner
+lequipe.fr#@#.ad-slot
+lequipe.fr#@#.ad-unit:not(.textads)
+lequipe.fr#@#.ad-wrapper
 lequipe.fr#@#.pub_300x250
 lequipe.fr#@#.pub_300x250m
 lequipe.fr#@#.pub_728x90
@@ -480496,6 +480502,7 @@ nicematin.com###nm-newsletter-inread
 nicematin.com##.newsletter_block
 nicephotos.com.br##.div-lgpd-cookie
 nicequest.com##.dialog-cookies
+nichiban.co.jp##.section_sns
 nicjp.niad.ac.jp##.sp-cookie2
 nick.com.pl,comedycentral.tv,viva.tv##.viacomcookiebar
 nicke.tech##.cookie-consent-bar
@@ -482612,6 +482619,7 @@ onlyfans.com##.b-cookies-informer
 onlyinyourstate.com###video1-1
 onlyinyourstate.com##.articleText-space-body-marginBottom-sm
 onlykey.io,inateck.de,cymatics.fm,wwfmarket.com##.eg-cc-window[aria-label="cookieconsent"]
+onlymilfporn.com#@#.ad-link
 onlymyhealth.com##.gutterBanner
 onlymyhealth.com##[class*="_omh_banner_"]
 onlyporn.tube###i-header
@@ -487936,6 +487944,7 @@ plarium.com##.wp-block-plarium-content-cta
 plarium.com##div[class^="CookiesBannerstyled_"]
 plarium.com##div[class^="Notificationsstyled__CookiesWrapper-"]
 plastic-surgeon.ru##.this_site_uses_cookies
+plata.careers##.framer-v-flnhad
 plataformamedia.com#@#.ad-unit:not(.textads)
 plataformamedia.com#@#.ad_unit
 platanitos.com###install-app-banner
@@ -488017,6 +488026,7 @@ playground.ru##.float-teaser
 playground.ru##.promoted-bonus-component
 playground.ru##.social-plugins-widget
 playground.ru##.user-advert-message
+playhdporn.com##.pbar-chips
 playhop.com##.aab-adv
 playhop.com##.google-sticky-adv-banner
 playhub.com##.promo-game
@@ -496497,6 +496507,7 @@ slashdot.org###aistdo-coding-bar
 slashdot.org###announcement
 slashdot.org###auth0-sd
 slashdot.org###slashdot_deals
+slashdot.org###top-banner-placeholder
 slashdot.org###vibe-coding-bar
 slashdot.org##.ad-blocked-newsletter
 slashdot.org##.comment_share_toggle
@@ -502535,12 +502546,14 @@ thedailysight.com##.ad-description
 thedailystar.net###bellIcon
 thedailystar.net###dsYoutubePopUPDIV
 thedailystar.net###dsspHS
+thedailystar.net##.block-dfp-block
 thedailystar.net##.block-region-footer-sticky
 thedailystar.net##.google-references-banner
 thedailystar.net##.pane-ad-pane
 thedailystar.net##.region-notification
 thedailystar.net##.special-block
 thedailystar.net##.top-leaderboard
+thedailystar.net,topsitecam.com,imgpv.com,nhentai.to,hentaihaven.xxx,jerkmotion.com,vpsmetrics.com,videosdemadurasx.com,an1.com,getsetclean.in,sexgames.cc##a[rel~="sponsored"]
 thedalesreport.com##.cap-container
 thedarkblues.co.uk##.adblockerBox
 thedarkblues.co.uk##.cAnnouncementsFloat
@@ -583707,6 +583720,7 @@ zzzyk.com###Tinfo
 ||anciliasowfutural.cfd^
 ||ancilladysnomyangles.cfd^
 ||ancillammmm.com^
+||ancongaleusparting.cyou^
 ||ancqie.finanztrends.info^
 ||ancykwplparfu.website^
 ||ancznewozw.com^
@@ -652486,6 +652500,7 @@ zzzyk.com###Tinfo
 ||cylindrical-suggestion.com^
 ||cylindrical-wave.com^
 ||cyllynjnimkia.space^
+||cymcybrgtswex.online^
 ||cymenespicalrauraci.cyou^
 ||cymfjunafovza.space^
 ||cymhqj.ipet-ins.com^
@@ -679029,6 +679044,7 @@ zzzyk.com###Tinfo
 ||doxo.net.daraz.com^
 ||doyeelwcwlunu.space^
 ||doylymagnify.com^
+||doymwlabmooad.space^
 ||doyouthink.machine.net.daraz.com^
 ||doyreios.openapp.link^
 ||doyroevtmrqgh.site^
@@ -1063870,6 +1063886,7 @@ zzzyk.com###Tinfo
 ||filthyrankscuffle.com^
 ||filweixnycglr.space^
 ||fim7hbcei2vt2gp.cfd^
+||fimbsilqdqpbs.website^
 ||fimil.meatnbone.com^
 ||fimofppu.in^
 ||fimony.xyz^
@@ -1107581,6 +1107598,7 @@ zzzyk.com###Tinfo
 ||gvmwjancrvduk.site^
 ||gvn49ye7y29ed21s.summer.net.daraz.com^
 ||gvnjrg.tutorcircle.hk^
+||gvobjmcjvjqpq.website^
 ||gvodieta.com^
 ||gvokvcwudjzfb.website^
 ||gvokwoqawlwym.space^
@@ -1111360,6 +1111378,7 @@ zzzyk.com###Tinfo
 ||hhklc.com^
 ||hhkld.com^
 ||hhkolzdpdedrz.online^
+||hhktnylrkswdj.website^
 ||hhl.heavenhealthlab.com^
 ||hhll.app^
 ||hhluvk.jetcost.pt^
@@ -1133560,6 +1133579,7 @@ zzzyk.com###Tinfo
 ||jgp0ohuv2.com^
 ||jgpo1zqhj.com^
 ||jgqccztrsqbtb.website^
+||jgqvdhsfsgrsx.online^
 ||jgr.legendebikes.com^
 ||jgsbm.uk.theinkeylist.com^
 ||jgsceqkcobpvh.website^
@@ -1179942,6 +1179962,7 @@ zzzyk.com###Tinfo
 ||lqhuccpawnwnd.online^
 ||lqijuziipgeuf.online^
 ||lqiwjf.hannun.com^
+||lqkqmoiblimlo.online^
 ||lqksu.hyggestrandcamping.dk^
 ||lqkuq.viphaircare.com^
 ||lqliraxqkwqzw.site^
@@ -1206679,6 +1206700,7 @@ zzzyk.com###Tinfo
 ||muxzipacympze.website^
 ||muyuge.com/fw.html/
 ||muzarabeponym.website^
+||muzayedeapi.emlakyonetim.com.tr/api/app/website/popup
 ||muzikguide.com^
 ||muzisoft.com/static/*_f.js
 ||muzmob.org/*ame_*.php?iframe_id=_*.php
@@ -1213022,6 +1213044,7 @@ zzzyk.com###Tinfo
 ||nmlmmyerik.com^
 ||nmlsdfybzuqta.space^
 ||nmluwlxnolamc.website^
+||nmnewjyvmugty.space^
 ||nmnhvdcqiasam.site^
 ||nmnoj.bucklemecoats.com^
 ||nmnthm.partypieces.co.uk^
@@ -1233257,6 +1233280,7 @@ zzzyk.com###Tinfo
 ||onlyloafmonotonous.com^
 ||onlymega.com^
 ||onlymikael.com^
+||onlymilfporn.com/static/js/breakingbad.js
 ||onlyobsessionfifty.com^
 ||onlyoffice-test.net.daraz.com^
 ||onlyoffice.accountart-of-falco.tt-qe-ci1.omtrdc.net^
@@ -1248358,6 +1248382,7 @@ zzzyk.com###Tinfo
 ||playgirl.com^$popup
 ||playgooglevn.vip^
 ||playhaven.com^
+||playhdporn.com/payperview/js/ppv-track.js
 ||playhere.win^
 ||playhere.win^$popup
 ||playhubconnect.com^
@@ -1256919,6 +1256944,7 @@ zzzyk.com###Tinfo
 ||qjdvzctoxrlbd.website^
 ||qjfjhuwtczhjk.space^
 ||qjg4.destinia.asia^
+||qjgnazfpjjflv.online^
 ||qjgnmndhtsvks.site^
 ||qjgqefrkcuokn.website^
 ||qjh.h6gy3iw2mfz2cuv9mcxm9.cyou^
@@ -1266658,6 +1266684,7 @@ zzzyk.com###Tinfo
 ||roomvo.com/services/event/
 ||roop.nettenshop.nl^
 ||roosedramstam.com^
+||rooserrattlebane.cyou^
 ||roost.toolcrow.app^
 ||roosteasy.com^
 ||rooster.cashforcolumbushouses.com^
@@ -1298018,6 +1298045,8 @@ zzzyk.com###Tinfo
 ||sourcecodeapp.com^
 ||sourcecodeinfo.com^
 ||sourceforge.net/about/floating_sitewide
+||sourceforge.net/about/mobile_unit
+||sourceforge.net/about/sitetop
 ||sourceforge.net/about/sitewide_float
 ||sourceforge.net/about/sitewide_top?source=
 ||sourceforge.net/about/sitewidetop
@@ -1339188,6 +1339217,7 @@ zzzyk.com###Tinfo
 ||thecrossnet.io/av^
 ||thedailycatch.org/wp-content/uploads/2025/12/Burnett-White-Tower-Ad-Dec-2025.png
 ||thedailycatch.org/wp-content/uploads/2026/04/Spring-is-here-TOWER-LIGHT-1.png
+||thedailystar.net/sites/default/files/*_banner/index.html
 ||thedailywtf.com/tizes/
 ||thedarkblues.co.uk/applications/adsense/interface/js/blocker.js
 ||thedefiant.io/_next/image?url=*-300x250.
@@ -1342611,6 +1342641,7 @@ zzzyk.com###Tinfo
 ||tmserver-2.net^$third-party
 ||tmserverside.mango.com^
 ||tmsgi.lv.com^
+||tmshfvwovupbd.online^
 ||tmsmb.cbd.ae^
 ||tmsnabtrade.nab.com.au^
 ||tmssgm.gruppomade.com^
@@ -1349464,6 +1349495,7 @@ zzzyk.com###Tinfo
 ||track.uppromote.com^
 ||track.us.comms.pwc.com^
 ||track.us.org^
+||track.usa-memoryhealth.com^
 ||track.usagranite.com^
 ||track.usasjbtracking.com^
 ||track.uscaacademy.com^
@@ -1359060,6 +1359092,7 @@ zzzyk.com###Tinfo
 ||u4k77pbxl14be7ioitfx2z.cfd^
 ||u4q3l5ksmw.com^
 ||u4vzdjlkrfl4y9to.assets.net.daraz.com^
+||u4y8boveo.com^
 ||u5.crm.tt.omtrdc.net^
 ||u5.k1xw3m4v2mnjml7jiq7z1utu2.cyou^
 ||u5.y42izyewz9t2j74fe1bkiw9nw.cyou^
@@ -1364627,6 +1364660,7 @@ zzzyk.com###Tinfo
 ||utxptgyqxnjff.online^
 ||utxtehvydvtus.website^
 ||utyuqa.skiwebshop.nl^
+||utyyiqkzofhry.site^
 ||utzacheiye.com^
 ||utzqwvjgakueq.space^
 ||utzr.intersport.si^
@@ -1383499,6 +1383533,7 @@ zzzyk.com###Tinfo
 ||wgpepw.boatoutfitters.com^
 ||wgpmcqkzikckz.space^
 ||wgpuztqgtniyh.online^
+||wgqloegbazxnv.site^
 ||wgqvnhvxdfgoe.online^
 ||wgrcoj.aizel.ru^
 ||wgress-csr41.net.daraz.com^
@@ -1400517,6 +1400552,7 @@ zzzyk.com###Tinfo
 ||wyfbm.cos.com^
 ||wyfjagda.top^
 ||wygcjzjkryxfv.site^
+||wyggdzvyhked.com^
 ||wyglyvaso.com^
 ||wyhblrjewbnjd.online^
 ||wyhifdpatl.com^
@@ -1403804,6 +1403840,7 @@ zzzyk.com###Tinfo
 ||xotbt35t6ar51uts.net.daraz.com^
 ||xotwgy.ohmyschool.org^
 ||xoubuywanqskg.website^
+||xovgudtiikvke.website^
 ||xovlsjegbpwqs.site^
 ||xowkrw.mundijeux.fr^
 ||xowvrusaouqvnx.com^
@@ -1405003,6 +1405040,7 @@ zzzyk.com###Tinfo
 ||xwtldx.tuinmeubelshop.nl^
 ||xwudjqpvigrfz.space^
 ||xwulpoov.in^
+||xwvigxiyrkxle.site^
 ||xwvjjjyxtusalw.com^
 ||xwvsmeuegpbfne.com^
 ||xwvtqtsrlgedu.space^
