@@ -91,7 +91,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | json-schema-traverse | 1.0.0 | MIT |
 | filters | json5 | 2.2.3 | MIT |
 | filters | kind-of | 6.0.3 | MIT |
-| filters | lru-cache | 11.6.0 | BlueOak-1.0.0 |
+| filters | lru-cache | 11.6.4 | BlueOak-1.0.0 |
 | filters | map-obj | 4.3.0 | MIT |
 | filters | math-intrinsics | 1.1.0 | MIT |
 | filters | md5 | 2.3.0 | BSD-3-Clause |
@@ -130,7 +130,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | whatwg-encoding | 2.0.0 | MIT |
 | filters | whatwg-mimetype | 3.0.0 | MIT |
 | filters | whatwg-url | 12.0.1 | MIT |
-| filters | ws | 8.23.2 | MIT |
+| filters | ws | 8.23.4 | MIT |
 | filters | xml-name-validator | 4.0.0 | Apache-2.0 |
 | filters | xmlchars | 2.2.0 | MIT |
 | filters | zod | 3.24.4 | MIT |
@@ -138,9 +138,9 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | @adguard/diff-builder | 1.1.4 | MIT |
 | hostlist | @adguard/filters-downloader | 3.1.0 | GPL-3.0 |
 | hostlist | @adguard/hostlist-compiler | 3.0.0 | GPL-3.0 |
-| hostlist | @babel/code-frame | 7.29.17 | MIT |
-| hostlist | @babel/helper-validator-identifier | 7.29.17 | MIT |
-| hostlist | @babel/runtime | 7.29.19 | MIT |
+| hostlist | @babel/code-frame | 7.29.20 | MIT |
+| hostlist | @babel/helper-validator-identifier | 7.29.20 | MIT |
+| hostlist | @babel/runtime | 7.29.20 | MIT |
 | hostlist | ajv | 6.12.6 | MIT |
 | hostlist | ansi-regex | 5.0.1 | MIT |
 | hostlist | ansi-styles | 3.2.1 | MIT |
@@ -156,7 +156,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | color-name | 1.1.4 | MIT |
 | hostlist | commander | 11.1.0 | MIT |
 | hostlist | consola | 2.11.3 | MIT |
-| hostlist | core-js | 3.51.0 | MIT |
+| hostlist | core-js | 3.52.0 | MIT |
 | hostlist | crypto-js | 4.2.0 | MIT |
 | hostlist | decamelize | 1.2.0 | MIT |
 | hostlist | emoji-regex | 8.0.0 | MIT |
@@ -188,7 +188,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | strip-ansi | 6.0.1 | MIT |
 | hostlist | supports-color | 5.5.0 | MIT |
 | hostlist | tldts | 7.0.28 | MIT |
-| hostlist | tldts-core | 7.6.8 | MIT |
+| hostlist | tldts-core | 7.6.10 | MIT |
 | hostlist | uri-js | 4.4.1 | BSD-2-Clause |
 | hostlist | which-module | 2.0.1 | ISC |
 | hostlist | wrap-ansi | 6.2.0 | MIT |
