@@ -3,8 +3,8 @@
 ! Homepage: https://github.com/REIJI007/Adblock-Rule-Collection
 ! LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0
 ! LICENSE2: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-CC-BY-NC-SA 4.0
-! Generated: 2026-12-22 11:54:27 (UTC+8)
-! Total rules: 1415885
+! Generated: 2026-12-22 15:34:31 (UTC+8)
+! Total rules: 1415954
 
 ###AC_ad
 ###AD_160
@@ -1458,6 +1458,7 @@
 ###adsLREC
 ###adsLeft
 ###adsLinkFooter
+###adsMiddle
 ###adsMobileFixed
 ###adsMpu
 ###adsPanel
@@ -26446,6 +26447,8 @@
 /js/bocaiadv.
 /js/bpolknm.js
 /js/btdigg.js
+/js/california/dist/adShieldEdgeCacheABExp.ts.*.js|$script,~3p
+/js/california/dist/adShieldEdgeCacheABExp.ts.*.js|$script,~third-party
 /js/chat/edu_chat.js
 /js/clickadu.js
 /js/common/gg.js
@@ -59258,6 +59261,7 @@
 @@||hinet.net/keys/a.key^$domain=ani.gamer.com.tw
 @@||hintertuxergletscher.at/typo3conf/ext/bh/Resources/Public/*/cookie-popup.$domain=hintertuxergletscher.at
 @@||hiperinfo.pl/popup3.js
+@@||hisarhospital.com/build/assets/CookieConsent-*.js$domain=hisarhospital.com
 @@||histock.tw/JScript/AD/
 @@||hit.gemius.pl/*.js$domain=metabro.hu
 @@||hit.gemius.pl/gplayer.js$domain=tvp.pl|swipeto.pl|tvp.info|tvpparlament.pl
@@ -67284,7 +67288,6 @@ alcalia.pl##.alcalia-cookies
 alchetron.com###alchetronFreeStarVideoAdContainer
 alcofan.com,coffeefan.info,kartofan.org,pythonworld.ru,sport-express.ru,climateforum.ru##.socshare
 aldi-blumen.de#@##cookie-note
-aldi-nord.de##.mod-cookie-consent
 aldi-nord.de##.mod-newsletter-teaser
 aldi.co.uk##.notification__item--cookie
 aldi.com.au##.detail-socialsharing
@@ -69468,9 +69471,11 @@ artsy.net##.ePrLqP
 aruba.com#@#.CookiePopup
 arubaito-ex.jp##.app-flow-banner
 arubanetworks.com###aruba_cookie_privacy_popup
+aruble.net###igpPromo
 aruble.net###middle-adspace
 aruble.net###stickyAdZone
 aruble.net#@#.ad-placement
+aruble.net#@#.sponsored_ad
 arukereso.hu##.mobile-application
 arukereso.hu##.promotion-container
 arukikata.co.jp##.popin
@@ -70070,6 +70075,7 @@ aupetitparieur.com##.st85ip42z1v3x
 aupetitparieur.com##.x7zry3pb
 aura-office.co.jp###bnr_inquiry
 aura.webspecmail.com$image
+auroradsp.com###aurora-cookie-consent
 auroralabs3d.com##.gdpr_notice_popup
 auroramap.org###am-cookie-banner
 auroraoss.com###ads-notice
@@ -75337,7 +75343,7 @@ carbuzz.com##.post-share-toolbar
 carbuzz.com,screenrant.com#@#.ad-zone-container
 carbuzz.com,screenrant.com#@#.w-adsninja-video-player
 carbuzz.com,screenrant.com,xda-developers.com#@#.ad-current
-carcomplaints.com,dolldivine.com,entrepreneur.com,interglot.com,news18.com,pricespy.co.nz,sourcedigit.com,telegraphindia.com##.adbox
+carcomplaints.com,dolldivine.com,entrepreneur.com,interglot.com,news18.com,pricespy.co.nz,skylinewebcams.com,sourcedigit.com,telegraphindia.com##.adbox
 cardart.cc##.ca-pick-slot
 cardcluster.com,traderie.com##div[class^="AdSlot__"]
 cardealermagazine.co.uk##.desktop
@@ -89556,6 +89562,7 @@ einthusan.tv###social-wrapper
 einvestidor.estadao.com.br###push-notification-prompt-container
 einvestidor.estadao.com.br##.teaser-share
 eisamay.com,maharashtratimes.com,navbharattimes.indiatimes.com##.wdt_newsLetter
+eiscafecarmellini.eatbu.com,aldi-nord.de##.mod-cookie-consent
 eispop.com##button[data-target=".video_social_wrapper"]
 eitb.eus##.publicidad_cabecera
 eitb.eus##.publicidad_robapaginas
@@ -453877,6 +453884,8 @@ gmanetwork.com#@#.leaderboard
 gmanetwork.com#@#.page-share
 gmgard.com,hggard.com##A[onclick*="Advertisement"]
 gmi-email.genomemedical.com$image
+gminadabrowa.pl#@##cookieAccept
+gminadabrowa.pl#@##cookiePolicy
 gmo-pg.com##.c-articleHead__share
 gmo-pg.com##.c-footerShareArea
 gmod.fusion-rp.ru##.uix_welcomeSection
@@ -462133,7 +462142,7 @@ jyllands-posten.dk##.bpTopPlacement
 jysk.de##div[data-jysk-react-component="FooterNewsletter"]
 jzzo.com,xxxvogue.net###embed-overlay
 jzzo.com,xxxvogue.net###parrot
-k-bnk.ru,gminadabrowa.pl,sandomierz.eu,vigi.com,harima.co.jp,chogakusei.com,bitrefill.com,gdms.cloud,nomos-glashuette.com,omadanetworks.com,passport.vivo.com,tp-link.com,cifras.com.br,dev.ua,unitika.co.jp,whynow.co.uk,devby.io,bbbl.dev,m.bosch-garden.com,birdinflight.com,petsathome.com,dnevnik.hr##.cookie-dialog
+k-bnk.ru,sandomierz.eu,vigi.com,harima.co.jp,chogakusei.com,bitrefill.com,gdms.cloud,nomos-glashuette.com,omadanetworks.com,passport.vivo.com,tp-link.com,cifras.com.br,dev.ua,unitika.co.jp,whynow.co.uk,devby.io,bbbl.dev,m.bosch-garden.com,birdinflight.com,petsathome.com,dnevnik.hr##.cookie-dialog
 k-health.com##button[data-open="article-sns"]
 k-jz.com###app_guide
 k-mag.pl##.c-site-banner
@@ -478673,7 +478682,6 @@ nacion.com###ofertaHome
 nacion.com##.piano-slideup-meter-wrapper
 nadarenews.com##.check
 nadarenews.com##div[class^="sitabar"]
-nadeshikoleague.jp,aisei.co.jp,kurasushi.co.jp,znk.or.jp,kobe-journal.com,promo-campaign.yahoo.co.jp,footballchannel.jp,a-502.com,aichi-sports.jp,smfg.co.jp,new-kokumin.jp,bosaiguide.jp,type.jp,volunteer.yahoo.co.jp,mgram.me,okanyu.jp,yomotto.jp,gundam.matome-gamers.com,yugi-nippon.com,au.com,kankyo-mirai.jp,dashimasu.com,otona-seicil.com,xn--tfrx3syx3c.com,kajitown.jp,reachblog.site,tabiiro.jp,gpoint.co.jp,gia-chan.com,xn--8mr619f.gamerstand.net,zenless.gamerstand.net,yuumi-sokuhou.com,tour.ne.jp,seikyuresyasokuho.com,music.oricon.co.jp,abemahouse.com,itselect.itmedia.co.jp,fromcocoro.com,magazine.photojoy.jp,real-sports.jp,fitnesslove.net,bbm-japan.com,ebetsunopporo.com,umaumanews.com,pizzalover.jp,berd.benesse.jp,tokyo.grand.hyatt.co.jp,tohotheater.jp,brainbox.co.kr,verdy.co.jp,mito-hollyhock.net,baito.nights.fun,blog.tinect.jp,finders.me,osaka-ue.ac.jp,diamond.jp,sfc.jp,cocacola.co.jp,kokugakuin.ac.jp,powerwatch.jp,entamenext.com,kajidaikou-hikaku.jp,kids-zoo.com,tabanavi.com,ai-no-idenshi.com,cybersocean.net,maxmovie.com,videor.co.jp,lifehacktivist.com,bamka.info,y-aoyama.jp,goobike.com,hypnosismic-stage.com,pacoma.jp,kojintekibikematomeblog.com,wipe-udc.com,ryohi.guide,colopl.co.jp,utaten.com,pcmanabu.com,mogalabo.com,k2-hobbyworld.com,level69.net,izakayanonbiri.owst.jp,shogakukan.co.jp,zbuffer3dp.com,decopachi.com,mapple.net,service.smt.docomo.ne.jp,news.kakaku.com,app-story.net,vtuber-matomeblog.com,9db.jp,febri.jp,cnbnews.com,m.weekly.khan.co.kr,umamusume.gamerstand.net,tdk.com,myjcom.jp,iphoroid.jp,ri-life.com,chemical-engineering-review.com,toyokeizai.net,teyvatsokuho.com,change-your-tomorrow.com,nhk-character.com,sin-surobi.com,onsen.nifty.com,ero-shame.club,mhns.co.kr,ganref.jp,pref.aomori.lg.jp,yanmaga.jp,news.hoken-mammoth.jp,safarilounge.jp,money-viva.jp,wowneta.jp,wowgame.jp,masamune-tv.com,lagunatenbosch.co.jp,gamewiki.jp,square-enix.com,getnavi.jp,s.kakaku.com,st.benesse.ne.jp,excite.co.jp,tbs.co.jp,sumaoji.com,ec.line.me,zaikai.jp,evangelion.co.jp,mayukitchen.com,pan-pan.co,tv-asahi.co.jp,venom-movie.jp,zatsugaku-company.com,xneo.jp,ghostbusters.jp,cs.furyu.jp,njpwss.com,simtaro.com,yakuzatokazoku.com,pokopangtown.game.line.me,anime.priconne-redive.jp,sd-gundam-world.net,yakugakulab.info,websites-manual.com,pokemon.co.jp,en-culture.net,it-trend.jp,tver.jp,hibiki-radio.jp,mtg60.com,rich-miler.com,number333.org,monogatari-series.com,bookyakuno.com,print-gakufu.com,daifuku-diary.com,bandainamco-am.co.jp,sao-alicization.net,promo.kadokawa.co.jp,mabidiary.blogspot.com,7seeds.jp,hobby-museum.com,g-pc.info,fukafuka295.jp,hyperts.net,linart.net,cinemarche.net,cospa.co.jp,yugioh-resaler.com,wagtechblog.com,warorince.com,ta-japan.com,2week.net,nuies.com,emptiness.space,birori-blog.com,tkgranblue.com,vnhiromi.com,uka-ukablog.com,legalsearch.jp,wakibungu.com,takamaru1219.net,intensive911.com,hidesunblog.com,afila0.com,tarosoku.com,wikinis.net,webst8.com,as-web.jp,mm21railway.co.jp,mba.globis.ac.jp,win10labo.info,dongascience.com,angfa-store.jp,news.paravi.jp,focus.kr,otona-life.com,f1-gate.com,llike.net##.sns
 nadmorski24.pl##.jsBanner
 nadukete.net,nttpc.co.jp##.l_cookieAgree
 naekranie.pl##.interia-ad
@@ -516638,6 +516646,7 @@ worldarchitecture.org##.adv2WA1440
 worldatlas.com##.article_credits_social
 worldbank.org###cookieconsentpopup
 worldbox.pl##cookie-consent-manager
+worldcam.eu##.adv-webcam-wrapper
 worldcard.com.tr##.cookie-btn
 worldclassmag.com##.b-subscribe-form
 worldcourier.com##.legal-acknowledgement
@@ -553501,6 +553510,7 @@ zzzyk.com###Tinfo
 ||3816.view-qa1.sfmc-marketingqa.com^
 ||3822855.notifysrv.com^
 ||3822893.notifysrv.com^
+||3822utly7x3vru.rest^
 ||382b697b37.0a5ea14bac.com^
 ||3831.connector-qa1.marketingcloudqaapis.com^
 ||3831.editor-qa1.marketingcloudqaapis.com^
@@ -629898,6 +629908,7 @@ zzzyk.com###Tinfo
 ||ciyxejfqrtvqq.site^
 ||ciyxsrdlcmnrg.site^
 ||cizegfgxpavpz.site^
+||cizfowftchnwg.site^
 ||cizgifilm.in/images/cizgi_filmi_facebookta_paylas.gif
 ||cizion.com^
 ||cizml.wyndhamhotels.com^
@@ -642496,6 +642507,7 @@ zzzyk.com###Tinfo
 ||communityzeddekoodeta.citizensbank.tt.omtrdc.net^
 ||commute.srpgo.com^
 ||commybooster.vercomicporno.0-www-sciencedirect-com.net.daraz.com^
+||commzen.com^
 ||comnews.v0.net.daraz.com.0-gkm-portal.net.daraz.com^
 ||comnuan.com/cmnn/cookieBubble.min.js
 ||comoacabarcomoscupins.goaserv.com^
@@ -652604,6 +652616,7 @@ zzzyk.com###Tinfo
 ||cylindrical-suggestion.com^
 ||cylindrical-wave.com^
 ||cyllynjnimkia.space^
+||cyloznhypvedr.online^
 ||cymcybrgtswex.online^
 ||cymenespicalrauraci.cyou^
 ||cymfjunafovza.space^
@@ -669129,6 +669142,7 @@ zzzyk.com###Tinfo
 ||dio99.com/images/*.gif
 ||dioaueqgulrdm.site^
 ||diocgn.biltorvet.dk^
+||dioecygenesicsynod.cyou^
 ||dioguitar23.*/images/*.gif
 ||dioimg.net/images/*.gif
 ||diolevthmydaz.site^
@@ -670001,6 +670015,7 @@ zzzyk.com###Tinfo
 ||djngb.lolaslashes.co.uk^
 ||djnmhjfmdymrz.space^
 ||djnnocdcxyooe.site^
+||djnqlcvrnadpu.website^
 ||djnqnduxmpixy.website^
 ||djnqoe.rani.com.tr^
 ||djoncd.sappira.co.kr^
@@ -683346,6 +683361,7 @@ zzzyk.com###Tinfo
 ||dunkmaterialssurveyed.com^
 ||dunlin.zigzagstr.administrators.net.daraz.com^
 ||dunlincaban.com^
+||dunneaugendskartel.cyou^
 ||dunnitecandleworths.cyou^
 ||dunnung.com/wp-content/uploads/*/*/*.gif
 ||dunoahgggpysj.online^
@@ -691366,6 +691382,7 @@ zzzyk.com###Tinfo
 ||eixodoleitorcrateus.goaserv.com^
 ||eixypottzpleb.space^
 ||eiydgc.12storeez.ru^
+||eiyguptoddwhx.website^
 ||eiyyjstblubzo.website^
 ||eizda.nelsondigital.io^
 ||eizgttovabu.com^
@@ -1054196,6 +1054213,7 @@ zzzyk.com###Tinfo
 ||eumtaopewestns2.viviotech.net.daraz.com^
 ||eumvaoqnrynhi.space^
 ||eunascivivo.goasrv.com^
+||eunomymisfile.com^
 ||eunow4u.com^
 ||eunucopia.stape.events^
 ||eunzi.beistravel.com^
@@ -1065832,6 +1065850,7 @@ zzzyk.com###Tinfo
 ||fmip.net.daraz.com^
 ||fmiphone-apple.com^
 ||fmipurdtuta.com^
+||fmituzwu.de^
 ||fmjabekytruuu.online^
 ||fmjgtp.dentalspeed.com^
 ||fmjhlfcdkgyht.online^
@@ -1101240,6 +1101259,7 @@ zzzyk.com###Tinfo
 ||gt.yy.com^
 ||gt091102204euc.click^
 ||gt1.grandtheatre.qc.ca^
+||gt55nezlr3up554n.cfd^
 ||gt5tiybvn.com^
 ||gta.approvedpropertyfinance.com.au^
 ||gta.dtftransfersupply.com^
@@ -1112166,6 +1112186,7 @@ zzzyk.com###Tinfo
 ||his-couch.net.daraz.com^
 ||his-www.dv.go-static.info^
 ||his.v4company.com^
+||hisarhospital.com/fdyr/
 ||hiscore-apitory-score-apiummer.net.daraz.com^
 ||hisdc.shakerandspoon.com^
 ||hiseq1.net.daraz.com^
@@ -1113749,6 +1113770,7 @@ zzzyk.com###Tinfo
 ||hoppedscruffyswing.cyou^
 ||hopper.com/api/v0/tracking/event
 ||hopper.restb.ai^
+||hoppingutopias.com^
 ||hoppledcpus.com^
 ||hopquafreefire2021.com^
 ||hopquavn.com^
@@ -1116034,7 +1116056,7 @@ zzzyk.com###Tinfo
 ||html-load.com^$script,domain=weatherzone.com
 ||html-load.com^$script,important,domain=gazeta.pl|edziecko.pl|sport.pl|moto.pl|plotek.pl|tibiopedia.pl|makeitmeme.com|minecraftskins.com|satkurier.pl|freemcserver.net|tvtechnology.com|theweek.com|laptopmag.com|aternos.org|shinden.pl|androidauthority.com|lifeintheuktestweb.co.uk|chamsko.pl|wykop.pl|infinitybuilds.gg
 ||html-load.com^$script,important,domain=hookemheadlines.com|12thmanrising.com|aroundthefoghorn.com|arrowheadaddict.com|badgerofhonor.com|bamahammer.com|beargoggleson.com|beyondtheflag.com|blackandteal.com|blogredmachine.com|bluemanhoop.com|boltbeat.com|bosoxinjection.com|buffalowdown.com|caneswarning.com|catcrave.com|chopchat.com|climbingtalshill.com|cubbiescrib.com|dailyknicks.com|dairylandexpress.com|dawindycity.com|dawnofthedawg.com|detroitjockcity.com|dodgersway.com|ebonybird.com|fansided.com|gbmwolverine.com|gmenhq.com|hailfloridahail.com|hardwoodhoudini.com|horseshoeheroes.com|housethathankbuilt.com|huskercorner.com|insidetheiggles.com|jaysjournal.com|justblogbaby.com|kckingdom.com|kingjamesgospel.com|lakeshowlife.com|lombardiave.com|mentalfloss.com|motorcitybengals.com|musketfire.com|nflspinzone.com|ninernoise.com|nugglove.com|phinphanatic.com|pistonpowered.com|predominantlyorange.com|ramblinfan.com|redbirdrants.com|reviewingthebrew.com|riggosrag.com|ripcityproject.com|risingapple.com|rumbunter.com|scarletandgame.com|section215.com|sidelionreport.com|slapthesign.com|sodomojo.com|stillcurtain.com|stormininnorman.com|stripehype.com|thatballsouttahere.com|thejetpress.com|thelandryhat.com|thepewterplank.com|thesmokingcuban.com|thevikingage.com|thunderousintentions.com|valleyofthesuns.com|whodatdish.com|yanksgoyard.com
-||html-load.com^$script,important,domain=oricon.co.jp|doviz.com|boardingarea.com|welt.de|sourceforge.net|omnicalculator.com|divinedaolibrary.com|computerbild.de|deadline.com|nouvelobs.com|hollywoodreporter.com|variety.com|billboard.com|rollingstone.com|dnevnik.hr|akinator.com|helpdeskgeek.com|indiewire.com|wwd.com|sportico.com|exceljet.net|perezhilton.com|fossbytes.com|newatlas.com|songfacts.com|slideshare.net|nextchessmove.com|usaudiomart.com|toyokeizai.net|autobild.de|infinityfree.com|kuruma-news.jp|liveandletsfly.com|learnmetrics.com|tablefortwoblog.com|laurenslatest.com|jamjarkitchen.com|dinneratthezoo.com|cafedelites.com|julieseatsandtreats.com|chelseasmessyapron.com|dinnersdishesanddesserts.com|bunsinmyoven.com|realhousemoms.com|crayonsandcravings.com|bakeplaysmile.com|iambaker.net|thesoccermomblog.com|savvysavingcouple.net|bestfriendsforfrosting.com|thegunnysack.com|gonnawantseconds.com|redcurrantbakery.com|bab.la|dictionary.cambridge.org|oxfordlearnersdictionaries.com|homesicktexan.com|tipsandtricksjapan.com|andrewzimmern.com|collinsdictionary.com|mamastar.jp|seriouseats.com|liquor.com|simplyrecipes.com|thespruceeats.com|eatingwell.com|marthastewart.com|thoughtco.com|lifewire.com|ldoceonline.com|treehugger.com|myrecipes.com|lerobert.com|sussexexpress.co.uk|edinburghnews.scotsman.com|lejdd.fr|tips-and-tricks.co|foodandwine.com|thetruthaboutcars.com|dexerto.com|happyinshape.com|wort-suchen.de|woxikon.de|ukaudiomart.com|wielerrevue.nl|zeilen.nl|chloeting.com|nationalpost.com|fansided.com|dict.cc|onceuponachef.com|twopeasandtheirpod.com|bz-berlin.de|myhomebook.de|fitbook.de|techbook.de|travelbook.de|pons.com|inverse.com|windsorstar.com|canuckaudiomart.com|watchdocumentaries.com|manchesterworld.uk|9gag.com|egitim.net.tr|petbook.de|natalie.mu|crosswordsolver.com|merinfo.se|trafficnews.jp|otonanswer.jp|egolf.jp|scribd.com|calculatorsoup.com|hk01.com|itavisen.no|magmix.jp|edmontonjournal.com|urldecoder.org|base64decode.org|programme-tv.net|aussieaudiomart.com|girlschannel.net|montrealgazette.com|nemzetisport.hu|mrexcel.com|vague.style|thingiverse.com|alfalfalfa.com|pcgamebenchmark.com|skinmc.net|followfollow.com|oeffnungszeitenbuch.de|geo.fr|financialpost.com|canada.com|vancouversun.com|driving.ca|canoe.com|theprovince.com|calgaryherald.com|edmontonsun.com|athlonsports.com|thestarphoenix.com|leaderpost.com|tj.news|parade.com|elnacional.cat|livescience.com|buchstaben.com|torontosun.com|milestomemories.com|km77.com|vibe.com|goldderby.com|robbreport.com|hollywoodlife.com|gerbeaud.com|nationalreview.com|calgarysun.com|ottawacitizen.com|ottawasun.com|willyweather.com.au|urbandictionary.com|pcgamer.com|adrenaline.com.br|cybertruckownersclub.com|jlwranglerforums.com|upstyledaily.com|euronews.com|yorkshirepost.co.uk|247wallst.com|all-nationz.com|macheforum.com|broncosportforum.com|deltiasgaming.com|taycanforum.com|tvtv.us|automobile-catalog.com|index.hr|travelnoire.com|sunderlandecho.com|northernirelandworld.com|newcastleworld.com|majorleaguepickleball.co|blavity.com|afrotech.com|tipsandtrickskorea.com|cracked.com|cheezburger.com|fandom.com|pakkotoisto.com|portsmouth.co.uk|wargamer.com|pcgamesn.com|pockettactics.com|befa.lt|oraridiapertura24.it|hbrfrance.fr|football-ukraine.com|resultadostris.com|melaterevancha.com|higherorlowergame.com|cotemaison.fr|wordshake.com|motorsport.com|willyweather.com|hochi.news|glianec.com|windowscentral.com|tomshardware.com|motorbikecatalog.com|voici.fr|daily.co.jp|gamewith.jp|kurashiru.com|capital.fr|trilltrill.jp|mopo.de|tbsradio.jp|cardcluster.com|weerplaza.nl|gamebanana.com|macanevowners.com|tunebat.com|notebookcheck.com|notebookcheck.net|notebookcheck.org|notebookcheck.biz|notebookcheck.it|notebookcheck.nl|notebookcheck.pl|notebookcheck.info|notebookcheck-ru.com|notebookcheck-tr.com|notebookcheck.se|notebookcheck-cn.com|notebookcheck-hu.com|onlineradiobox.com|lasisa.net|yorkshireeveningpost.co.uk|bike-news.jp|merkmal-biz.jp|onemileatatime.com|hna.de|f150lightningforum.com|nikkansports.com|gry-online.pl|saita-puls.com|coachweb.com|myinstants.com|zekamashi.net|looopings.nl|getnews.jp|manchestereveningnews.co.uk|netvasco.com.br|okuyami-information.com|thenation.com|allrecipes.com|runnersblueprint.com
+||html-load.com^$script,important,domain=oricon.co.jp|doviz.com|boardingarea.com|welt.de|sourceforge.net|omnicalculator.com|divinedaolibrary.com|computerbild.de|deadline.com|nouvelobs.com|hollywoodreporter.com|variety.com|billboard.com|rollingstone.com|dnevnik.hr|akinator.com|helpdeskgeek.com|indiewire.com|wwd.com|sportico.com|exceljet.net|perezhilton.com|fossbytes.com|newatlas.com|songfacts.com|slideshare.net|nextchessmove.com|usaudiomart.com|toyokeizai.net|autobild.de|infinityfree.com|kuruma-news.jp|liveandletsfly.com|learnmetrics.com|tablefortwoblog.com|laurenslatest.com|jamjarkitchen.com|dinneratthezoo.com|cafedelites.com|julieseatsandtreats.com|chelseasmessyapron.com|dinnersdishesanddesserts.com|bunsinmyoven.com|realhousemoms.com|crayonsandcravings.com|bakeplaysmile.com|iambaker.net|thesoccermomblog.com|savvysavingcouple.net|bestfriendsforfrosting.com|thegunnysack.com|gonnawantseconds.com|redcurrantbakery.com|bab.la|dictionary.cambridge.org|oxfordlearnersdictionaries.com|homesicktexan.com|tipsandtricksjapan.com|andrewzimmern.com|collinsdictionary.com|mamastar.jp|seriouseats.com|liquor.com|simplyrecipes.com|thespruceeats.com|eatingwell.com|marthastewart.com|thoughtco.com|lifewire.com|ldoceonline.com|treehugger.com|myrecipes.com|lerobert.com|sussexexpress.co.uk|edinburghnews.scotsman.com|lejdd.fr|tips-and-tricks.co|foodandwine.com|thetruthaboutcars.com|dexerto.com|happyinshape.com|wort-suchen.de|woxikon.de|ukaudiomart.com|wielerrevue.nl|zeilen.nl|chloeting.com|nationalpost.com|fansided.com|dict.cc|onceuponachef.com|twopeasandtheirpod.com|bz-berlin.de|myhomebook.de|fitbook.de|techbook.de|travelbook.de|pons.com|inverse.com|windsorstar.com|canuckaudiomart.com|watchdocumentaries.com|manchesterworld.uk|9gag.com|egitim.net.tr|petbook.de|natalie.mu|crosswordsolver.com|merinfo.se|trafficnews.jp|otonanswer.jp|egolf.jp|scribd.com|calculatorsoup.com|hk01.com|itavisen.no|magmix.jp|edmontonjournal.com|urldecoder.org|base64decode.org|programme-tv.net|aussieaudiomart.com|girlschannel.net|montrealgazette.com|nemzetisport.hu|mrexcel.com|vague.style|thingiverse.com|alfalfalfa.com|pcgamebenchmark.com|skinmc.net|followfollow.com|oeffnungszeitenbuch.de|geo.fr|financialpost.com|canada.com|vancouversun.com|driving.ca|canoe.com|theprovince.com|calgaryherald.com|edmontonsun.com|athlonsports.com|thestarphoenix.com|leaderpost.com|tj.news|parade.com|elnacional.cat|livescience.com|buchstaben.com|torontosun.com|milestomemories.com|km77.com|vibe.com|goldderby.com|robbreport.com|hollywoodlife.com|gerbeaud.com|nationalreview.com|calgarysun.com|ottawacitizen.com|ottawasun.com|willyweather.com.au|urbandictionary.com|pcgamer.com|adrenaline.com.br|cybertruckownersclub.com|jlwranglerforums.com|upstyledaily.com|euronews.com|yorkshirepost.co.uk|247wallst.com|all-nationz.com|macheforum.com|broncosportforum.com|deltiasgaming.com|taycanforum.com|tvtv.us|automobile-catalog.com|index.hr|travelnoire.com|sunderlandecho.com|northernirelandworld.com|newcastleworld.com|majorleaguepickleball.co|blavity.com|afrotech.com|tipsandtrickskorea.com|cracked.com|cheezburger.com|fandom.com|pakkotoisto.com|portsmouth.co.uk|wargamer.com|pcgamesn.com|pockettactics.com|befa.lt|oraridiapertura24.it|hbrfrance.fr|football-ukraine.com|resultadostris.com|melaterevancha.com|higherorlowergame.com|cotemaison.fr|wordshake.com|motorsport.com|willyweather.com|hochi.news|glianec.com|windowscentral.com|tomshardware.com|motorbikecatalog.com|voici.fr|daily.co.jp|gamewith.jp|kurashiru.com|capital.fr|trilltrill.jp|mopo.de|tbsradio.jp|cardcluster.com|weerplaza.nl|gamebanana.com|macanevowners.com|tunebat.com|notebookcheck.com|notebookcheck.net|notebookcheck.org|notebookcheck.biz|notebookcheck.it|notebookcheck.nl|notebookcheck.pl|notebookcheck.info|notebookcheck-ru.com|notebookcheck-tr.com|notebookcheck.se|notebookcheck-cn.com|notebookcheck-hu.com|onlineradiobox.com|lasisa.net|yorkshireeveningpost.co.uk|bike-news.jp|merkmal-biz.jp|onemileatatime.com|hna.de|f150lightningforum.com|nikkansports.com|gry-online.pl|saita-puls.com|coachweb.com|myinstants.com|zekamashi.net|looopings.nl|getnews.jp|manchestereveningnews.co.uk|netvasco.com.br|okuyami-information.com|thenation.com|allrecipes.com|runnersblueprint.com|eponuda.com
 ||html-load.com^$script,important,domain=pons.com
 ||html-load.com^$script,xmlhttprequest,domain=astrozop.com|criczop.com|feedzop.com|gamezop.io|gamezop.com|quizzop.com|umogames.com
 ||html-load.com^$script,xmlhttprequest,domain=buienalarm.nl|buienalarm.nl|meteoradar.co.uk|meteox.com|niederschlagsradar.de|sat24.com|weerslag.nl|weerplaza.nl|buienalarm.be
@@ -1134115,6 +1134137,7 @@ zzzyk.com###Tinfo
 ||jixie.io^
 ||jixie.io^$3p
 ||jixie.io^$third-party
+||jiydbkfdwoxwe.space^
 ||jiyingdm.com/js/loadingshow.html
 ||jiyrljjteuhoe.space^
 ||jiz4pa4hu.com^
@@ -1134207,6 +1134230,7 @@ zzzyk.com###Tinfo
 ||jjwxc.net/jjPopup.php
 ||jjwxc.net/jjad*.html$popup
 ||jjxcwurdtouaw.online^
+||jjxfgoxkekwzw.space^
 ||jjxhwow75cehgr7yhe4.cfd^
 ||jjxipmaerbtdj.online^
 ||jk-to-mn.com^
@@ -1135057,6 +1135081,7 @@ zzzyk.com###Tinfo
 ||jpbszplfbscgj.site^
 ||jpcbwgndalsqk.online^
 ||jpcjzcrkrugie.online^
+||jpcmmruvrsitq.online^
 ||jpcondmntznwm.site^
 ||jpcuowpfaubid.space^
 ||jpcvwo.qtoon.co.kr^
@@ -1142648,6 +1142673,7 @@ zzzyk.com###Tinfo
 ||kibanadssl.ns.emailvision.authenticate.net.daraz.com^
 ||kibanaebs.10-marketing.net.daraz.com^
 ||kibanans.emailvision.panel.net.daraz.com^
+||kibberdairy.com^
 ||kiblahmafia.com^
 ||kibou-no-hane.com^
 ||kibrissondakika.com/wp-content/plugins/popup-maker/
@@ -1146519,6 +1146545,7 @@ zzzyk.com###Tinfo
 ||kwqpix.ravenna.gr^
 ||kwrieventsstaging.conbert2mp3.net.daraz.com^
 ||kwrieventsstagingstage.be.net.daraz.com^
+||kwrovhstmfeoq.space^
 ||kwrxjobcqfnne.website^
 ||kws.holdmybeerconsulting.com^
 ||kwsebnxfzjxkkn.com^
@@ -1147412,6 +1147439,7 @@ zzzyk.com###Tinfo
 ||l4s.love4porn.com^
 ||l4wppeonepuxnu5epui3.cfd^
 ||l4ywche4jfw7wrun.authenticate.net.daraz.com^
+||l5emn62rttbmcrc2wfgv8u54zryuf86z6.cfd^
 ||l5id.com^
 ||l5pv793tm.com^
 ||l6.6184ehzrirx6ph.cyou^
@@ -1149714,6 +1149742,7 @@ zzzyk.com###Tinfo
 ||lehmergambits.click^
 ||lehrer-finden.de^
 ||lehrmanhylomyssofties.cfd^
+||lehshobkqhhty.online^
 ||lehvokexdzgro.online^
 ||leiflund.com^
 ||leigod.net^
@@ -1179411,6 +1179440,7 @@ zzzyk.com###Tinfo
 ||lorftyrrshdxj.online^
 ||lorgtbzlfxixd.online^
 ||loricaedryinid.cyou^
+||loricaesliving.click^
 ||lorienvampey.rest^
 ||loroschico.cfd^
 ||lorrygirted.com^
@@ -1183296,6 +1183326,7 @@ zzzyk.com###Tinfo
 ||lzcwbt.schuhcenter.de^
 ||lzd2024.com^
 ||lzdjxp.icu^
+||lzdmbrdgkzqyq.space^
 ||lzdub.horse.com^
 ||lzduxwzbqqlyx.space^
 ||lzdxkstfottwm.space^
@@ -1193752,6 +1193783,7 @@ zzzyk.com###Tinfo
 ||mautic.apmg-international.com/mtc.js
 ||mautic.teky.edu.vn^
 ||mav2-interactionge.lib-oa-1.net.daraz.com^
+||mavairagi.rest^
 ||maven-eclipse-plugin.junipernetworks.tt.omtrdc.net^
 ||maverick174.org^
 ||maverik.net.daraz.com^
@@ -1194589,6 +1194621,7 @@ zzzyk.com###Tinfo
 ||mdomainsndomainsgement-domainspplicdomainstion-spring.net.daraz.com^
 ||mdqvsldvuganw.website^
 ||mdr.esentire.com^
+||mdrjpoohxftqn.space^
 ||mdroadmmbxrlj.space^
 ||mdrpy.citychic.co.nz^
 ||mds.metricmaven.io^
@@ -1194795,6 +1194828,7 @@ zzzyk.com###Tinfo
 ||mdxhsj.batiproduits.com^
 ||mdxlrtngidwrk.com^
 ||mdxtz.lorex.com^
+||mdygpoqpdzrbc.site^
 ||mdyhysyezdigw.online^
 ||mdyjjnmwhhcpa.site^
 ||mdzbdsviaifss.website^
@@ -1205384,6 +1205418,7 @@ zzzyk.com###Tinfo
 ||mpvyuhdclkwjl.space^
 ||mpwp6ogqugicwmzx.net.daraz.com^
 ||mpx.marpipe.com^
+||mpxddwjfnuwvc.online^
 ||mpxmtx.directbooking.ro^
 ||mpy.thesun-messa.com^
 ||mpylnlsjriwkb.space^
@@ -1212445,6 +1212480,7 @@ zzzyk.com###Tinfo
 ||nhfducsgiunac.website^
 ||nhfkuabmtisjt.online^
 ||nhgbdjs.com^
+||nhgeedbrhdgxe.website^
 ||nhglm.everydayyoga.com^
 ||nhgmymxth.com^
 ||nhh8ue2leutpkj1hziel.cfd^
@@ -1212480,6 +1212516,7 @@ zzzyk.com###Tinfo
 ||nhsjhbnkrhwzy.space^
 ||nhslg.thenimetyou.com^
 ||nhspt.faptor.com^
+||nhssehcyfjmgi.online^
 ||nhsvzsdvbsfzw.space^
 ||nhthpn.glamira.fr^
 ||nhtrw.burgerville.com^
@@ -1213641,6 +1213678,7 @@ zzzyk.com###Tinfo
 ||nonsuchwaywode.rest^
 ||nontymontylle.jp^
 ||noobstriker.com^
+||nooetyfekqjhx.site^
 ||noofdzowlfwit.online^
 ||noohapou.com^$popup
 ||nookcommunication.com^
@@ -1214446,6 +1214484,7 @@ zzzyk.com###Tinfo
 ||nrs6ffl9w.com^$document
 ||nrs6ffl9w.com^$popup
 ||nrsfh.com/neirong/
+||nrsocfiviggzm.online^
 ||nrstcpasettlement.e.epiqnotification.com^
 ||nrstxi.envieshoes.gr^
 ||nrt8xeojq1ez2189jyl3.cfd^
@@ -1235961,6 +1236000,7 @@ zzzyk.com###Tinfo
 ||ovglwyla.in^
 ||ovhabtwxlkpbf.space^
 ||oviihhegivcrq.online^
+||ovilemulleinsackage.cfd^
 ||ovisaccorf.rest^
 ||ovisvinyls.com^
 ||ovjtceagpk.in^
@@ -1235974,6 +1236014,7 @@ zzzyk.com###Tinfo
 ||ovnccdqzclehr.site^
 ||ovoayvfugmqem.site^
 ||ovofagdhgjqqx.site^
+||ovoidsrubytunics.cyou^
 ||ovologyskyways.cyou^
 ||ovomqo.e-menessaptieka.lv^
 ||ovpiinfo.tufts.edu^
@@ -1244218,6 +1244259,7 @@ zzzyk.com###Tinfo
 ||pay114stagemoviesda.net.daraz.com^
 ||pay3.mobilecl.bellsouth.net.daraz.com^
 ||pay8-2v-*-gmailcom.vercel.app^
+||payablystouts.rest^
 ||payangel.com/resources/images/$3p
 ||payangel.com/resources/images/$third-party
 ||payap.ir^
@@ -1250351,6 +1250393,7 @@ zzzyk.com###Tinfo
 ||positivefarm.me^
 ||positivehealth.com/img/original/BannerAvatar/
 ||positivehealth.com/img/original/TopicbannerAvatar/
+||positivehill.org^
 ||positivelong.com^
 ||positivelyassertappreciation.com^
 ||positivelysketchyenlargement.com^
@@ -1252908,7 +1252951,6 @@ zzzyk.com###Tinfo
 ||proll.shemrec.cc^
 ||prologdumdums.com^
 ||prologue23.com^
-||prologuedrivers.com/js/california/dist/adShieldEdgeCacheABExp.*.js
 ||prolongurite.qpon^
 ||proman.elal.tt.omtrdc.net^
 ||promclickapp.biz^
@@ -1256467,6 +1256509,7 @@ zzzyk.com###Tinfo
 ||qajxks.unagiscooters.com^
 ||qakdki.com^
 ||qakfzutan.in^
+||qakojzobd.de^
 ||qaktrrxdgoqik.website^
 ||qal-alfprocessor-develop-ready.adminfo-vs.accountart-of-falco.tt-qe-ci1.omtrdc.net^
 ||qal-alfprocessor.net.mydays.de^
@@ -1256641,6 +1256684,7 @@ zzzyk.com###Tinfo
 ||qccoccocmedia.vn^
 ||qccxvtfbk.com^
 ||qcdch.saltlaboratory.com^
+||qcdjunlxelwvr.space^
 ||qceapxkry.in^
 ||qcgdmncatgybd.site^
 ||qcglsbvudqtao.site^
@@ -1257517,6 +1257561,7 @@ zzzyk.com###Tinfo
 ||qnaerm.homiris.fr^
 ||qnajplxtvz-a.akamaihd.net^
 ||qnankopyneryv.space^
+||qnaylddcjptcd.space^
 ||qnayqnqdcuatz.space^
 ||qnbmsguogplqg.online^
 ||qnbskk.oqvestir.com.br^
@@ -1258527,6 +1258572,7 @@ zzzyk.com###Tinfo
 ||quimicaeducacao.stage-legacy.net.daraz.com^
 ||quimicaeducacao.stagingesattamatka.net.daraz.com^
 ||quimicaeducacao.vidoza.net.daraz.com^
+||quinasmarm.click^
 ||quince22.top^
 ||quinceimaging.actonservice.com^
 ||quincyhannibal.townsquaremedia.info^
@@ -1263590,6 +1263636,7 @@ zzzyk.com###Tinfo
 ||remp-beam.golem.de^
 ||remp-campaign.golem.de^
 ||remrevote.com^
+||remtkwweugije.website^
 ||remwukymdcakx.space^
 ||remzba.maninstore.co.kr^
 ||renamelegumen.com^
@@ -1269064,6 +1269111,7 @@ zzzyk.com###Tinfo
 ||rtrtrap.0-030.net.daraz.com^
 ||rtrtuwcqnjvzi.online^
 ||rtrvr.mythermoflask.com^
+||rtrxsxicggzgp.space^
 ||rts-metrics.reeds.com^
 ||rts.5d-institut.de^
 ||rts.ch/boreas/collect
@@ -1275443,6 +1275491,7 @@ zzzyk.com###Tinfo
 ||seamachinecar40n.net.net.daraz.com^
 ||seamarketchnfmarketeya.net.daraz.com^
 ||seamarketny.actonservice.com^
+||seamingstellas.cyou^
 ||seamless.bookedsolidads.com^
 ||seamless.cascalia.com^
 ||seamless.clawtaxgroup.com^
@@ -1288766,6 +1288815,7 @@ zzzyk.com###Tinfo
 ||sip-frontpage-partner.net.daraz.com^
 ||sip2.notifysrv.com^
 ||sipesglug.com^
+||siphoidrassasy.cfd^
 ||sipllsouth.administrator.net.daraz.com^
 ||sippansy.com^
 ||siprxt.velez.com.co^
@@ -1328793,6 +1328843,7 @@ zzzyk.com###Tinfo
 ||summit87.com^
 ||summitcapitalpatners.info^
 ||summitcapitalpatners.ink^
+||summitypitbird.com^
 ||summityvigia.cfd^
 ||summonsrecarry.com^
 ||summonteacherjunction.com^
@@ -1340109,6 +1340160,7 @@ zzzyk.com###Tinfo
 ||thsgrsbqklxiw.online^
 ||thshopee.com^
 ||thsnvv.hollywoodschaukel-paradies.de^
+||thssuzoivxnrr.online^
 ||thstagingstageidm.net.daraz.com^
 ||thtadnet.com^
 ||thtdrmrymewbv.website^
@@ -1343672,7 +1343724,6 @@ zzzyk.com###Tinfo
 ||tomtom.pages.dev^
 ||tomuaalso.com^
 ||ton.minikreatur.de^
-||tonaletalk.com/js/california/dist/adShieldEdgeCacheABExp.ts.*.js
 ||tonallytarosuncoil.cyou^
 ||tonanalytics.mugiwarattagentai.agency^
 ||tonciunrws9l7a6v.net.daraz.com^
@@ -1357650,6 +1357701,7 @@ zzzyk.com###Tinfo
 ||tueyyhkbpwggv.space^
 ||tufaplacjqc.in^
 ||tufcum.margaretha.se^
+||tuffingblouson.cfd^
 ||tuffmillion.click^
 ||tuffoonaskant.com^
 ||tuffoonincaged.com^
@@ -1358301,6 +1358353,7 @@ zzzyk.com###Tinfo
 ||tvbaw-na.s3.us-west-1.amazonaws.com/wallpaper/viet_live
 ||tvbejav.assets.net.daraz.com^
 ||tvbgd.drinkag1.com^
+||tvbiglwmytstg.space^
 ||tvbpa.freemet.cl^
 ||tvbtatpjrhsqj.site^
 ||tvc.biphim.club^
@@ -1360198,6 +1360251,7 @@ zzzyk.com###Tinfo
 ||udrvvx.kabum.com.br^
 ||udrzitelny-nakup.mydlia.cz^
 ||udrzitelny-nakup.tierraverde.cz^
+||udsbhmqsacckj.online^
 ||udsgty.alkosto.com^
 ||udsqbadxjvzanh.com^
 ||udsrpf.starkbros.com^
@@ -1361463,6 +1361517,7 @@ zzzyk.com###Tinfo
 ||unbdxfubm.com^
 ||unbecominghall.com^
 ||unbecominglamp.com^
+||unbedwashday.com^
 ||unbeingamhar.cfd^
 ||unbeingoutlies.rest^
 ||unbelievablyabsolutely.com^
@@ -1362041,6 +1362096,7 @@ zzzyk.com###Tinfo
 ||unparedananafleecer.cfd^
 ||unpiledklop.cfd^
 ||unpin.hothomefuck.com^
+||unpinspect.com^
 ||unpjmm.mangatori.fr^
 ||unpkg.com/@polymarket/embeds@*/dist/index.js
 ||unpkg.com/@textback/notification-widget
@@ -1362241,6 +1362297,7 @@ zzzyk.com###Tinfo
 ||unwindrecordersquare.com^
 ||unwindrevision.com^
 ||unwisepoliticallybenignity.com^
+||unwishcacimbo.com^
 ||unwombtapsman.qpon^
 ||unwrapfluids.cfd^
 ||unwritmirific.com^
@@ -1363161,6 +1363218,7 @@ zzzyk.com###Tinfo
 ||upperpotionspersonnel.com^
 ||uppit.ml/bootstrap.js
 ||uppitytime.com^
+||uppoppiperic.com^
 ||uppoproble.cfd^
 ||uppro.ru^
 ||uppropstoorie.cfd^
@@ -1368598,6 +1368656,7 @@ zzzyk.com###Tinfo
 ||v4ox630nia.com^
 ||v4s3eotl-android.tt-qe2.omtrdc.net^
 ||v4temp-event-vpn.tt-qe5.omtrdc.net^
+||v4w6xvx8eh5elzgi3.rest^
 ||v4xu4huain.com^
 ||v4zrn.ztcpeelqlprfbowg1ii1rmb68wefry.cfd^
 ||v533u5akce.com^
@@ -1369791,6 +1369850,7 @@ zzzyk.com###Tinfo
 ||vdeztemladdeb.online^
 ||vdfaq.reks.com^
 ||vdfgjn.icu^
+||vdfgrokvlxwqt.website^
 ||vdfiq.pewox.com^
 ||vdfnethzjsbng.online^
 ||vdfw3nsdfw3x.net.daraz.com^
@@ -1376025,6 +1376085,7 @@ zzzyk.com###Tinfo
 ||vljyztqsnkhvra.com^
 ||vlkswbwmyajdj.space^
 ||vlkvviufipfsw.website^
+||vlllwietzrukx.online^
 ||vlmczg.primrose-awnings.co.uk^
 ||vlmjm1.com^
 ||vlmjm1.com^$popup
@@ -1379203,6 +1379264,7 @@ zzzyk.com###Tinfo
 ||warmflag.pro^
 ||warmingoperatingstool.com^
 ||warmingpod-ss.olladeals.com^
+||warmiris.com^
 ||warmmeadowroad.com^
 ||warmrobin.com^
 ||warmupposaune.com^
@@ -1385331,6 +1385393,7 @@ zzzyk.com###Tinfo
 ||witorqsgsfakx.online^
 ||witpux.habitaclia.com^
 ||witssnoopacceleration.com^
+||wittedhoyman.cfd^
 ||wittenhorst.eu^
 ||wittetools.com/cookienote/
 ||wittomediseme.com^
@@ -1385422,6 +1385485,7 @@ zzzyk.com###Tinfo
 ||wjltwm.destekten.com^
 ||wjmyfp.billetdavion.be^
 ||wjnidjxjkingy.website^
+||wjnrijbpjgjet.website^
 ||wjnvdqkjmphsd.space^
 ||wjobab.planet-puzzles.com^
 ||wjopvkcozzxif.online^
@@ -1385858,6 +1385922,7 @@ zzzyk.com###Tinfo
 ||wofulleafed.com^
 ||wogcachinaeuryale.cfd^
 ||wogglehydrae.com^
+||woiboszhctgja.space^
 ||woiden.id/dist/js/red.js
 ||wojanpkkxcntg.website^
 ||wojkdhedrwich.space^
@@ -1401511,6 +1401576,7 @@ zzzyk.com###Tinfo
 ||xbozdbithuwgq.website^
 ||xbqg6.com/*.php
 ||xbqnbfexjmwfn.site^
+||xbqpxifdbggvi.space^
 ||xbqxuijefttnf.online^
 ||xbredithhecfl.online^
 ||xbrjgipt.visithamiltoncounty.com^
@@ -1401844,6 +1401910,7 @@ zzzyk.com###Tinfo
 ||xevbro23rpr37c87.beta.mercury.ai^
 ||xevyld.harimpetfood.com^
 ||xexkerkgrfyaf.site^
+||xexprlmll.com^
 ||xexxngbeuz.net^
 ||xeyiqgxsvuyzv.site^
 ||xeznjrljmzpnp.online^
@@ -1415170,6 +1415237,7 @@ zzzyk.com###Tinfo
 ||zvjinchjnsjje.site^
 ||zvjsiihwctudv.online^
 ||zvkxvptojkpsr.online^
+||zvlbsrrjoazwm.space^
 ||zvltbapralyqi.online^
 ||zvlxlu.emsan.com.tr^
 ||zvm7q8e4gubxu2tol9gifrbie.fkqcl67fljr5t2.cyou^
@@ -1415579,6 +1415647,7 @@ zzzyk.com###Tinfo
 ||zzdvsgnxamcmq.website^
 ||zzejvcepzzkv.com^
 ||zzepzoimsdjgc.online^
+||zzfdcxbsmamhg.space^
 ||zzfikyawmqtmw.website^
 ||zzfmo.getyourwaggleon.com^
 ||zzfsli.tom-tailor.ru^
