@@ -3,8 +3,8 @@
 ! Homepage: https://github.com/REIJI007/Adblock-Rule-Collection
 ! LICENSE1: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-GPL 3.0
 ! LICENSE2: https://github.com/REIJI007/Adblock-Rule-Collection/blob/main/LICENSE-CC-BY-NC-SA 4.0
-! Generated: 2026-12-24 23:42:39 (UTC+8)
-! Total rules: 1811132
+! Generated: 2026-12-25 01:20:21 (UTC+8)
+! Total rules: 1811146
 
 ###-CookieConsentContainer
 ###ACCETTA_COOKIES
@@ -44689,7 +44689,6 @@
 /^https:\/\/[a-z0-9-]{3,12}\.[a-z0-9]+\.com\/([A-Za-z0-9.]+)(?:\/([A-Za-z0-9.]+))?\.\d{4}\.(doc|docx|html|jpeg|jpg|js|json|odf|pdf|png|ppt|psd|rtf|shtml|sxml|txt|wedp|wps|xml|xps)\?\d{13}$/$3p,match-case
 /^https:\/\/[a-z0-9-]{3,12}\.[a-z0-9]+\.com\/([A-Za-z0-9.]+)(?:\/([A-Za-z0-9.]+))?\.\d{4}\.(doc|docx|html|jpeg|jpg|js|json|odf|pdf|png|ppt|psd|rtf|shtml|sxml|txt|wedp|wps|xml|xps)\?\d{13}$/$third-party,match-case
 /^https:\/\/[a-z0-9]+\.[a-z0-9]+\.[a-z]{2,3}:\d{1,6}\/bug\?i=\d+$/
-/^https:\/\/[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]+\.[a-z]+\.[a-z]+\/.+\.m?js/$script,~third-party,domain=fcportables.com|filecatchers.com
 /^https:\/\/[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]+\.[a-z]+\.[a-z]+\//$script,~3p,domain=fcportables.com|filecatchers.com
 /^https:\/\/[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]+\.[a-z]+\.[a-z]+\//$script,~third-party,domain=fcportables.com|filecatchers.com
 /^https:\/\/[a-z]+\.[a-z]+\/[a-z]+\?rnd=[a-z0-9]{8}&ts=\d+$/$script,xmlhttprequest,third-party,match-case
@@ -162326,7 +162325,6 @@ elamigosgames.net,elamigosweb.net,elamigosweb.com###dwin6
 elamigosgames.net,elamigosweb.net,elamigosweb.com###floatingBanner
 elamigosgames.net,elamigosweb.net,elamigosweb.com,elamigosgamez.net,elamigosgames.org,elamigos-games.net##.content_store
 elamigosgames.net,elamigosweb.net,elamigosweb.com,elamigosgamez.net,elamigosgames.org,elamigos-games.net##.iframeDiv
-elamigosgames.net,elamigosweb.net,elamigosweb.com,sulasok.cz###floatingBanner
 elamigosgamez.com###xdbqsk
 elamigosgamez.com##.banner-lateral
 elamigosgamez.com##div[id^="ig-banner"]
@@ -559406,10 +559404,8 @@ linkedin-verificatio-oknf.bolt.host
 linkedin.cn###js-notification-wrapper
 linkedin.cn##.global-alert-banner
 linkedin.com###app-upsell-container
-linkedin.com###artdeco-global-alert-container
 linkedin.com###blocking-upsell-modal
 linkedin.com###contextual-sign-in
-linkedin.com###global-alert-queue
 linkedin.com###protip-capsule
 linkedin.com##.ad-banner-container
 linkedin.com##.apptivation-promo
@@ -559418,7 +559414,6 @@ linkedin.com##.base-promo
 linkedin.com##.bg-color-background-container-tint.top-2
 linkedin.com##.cta-modal.windows-app-upsell
 linkedin.com##.global-alert
-linkedin.com##.global-alert--notice
 linkedin.com##.go-premium
 linkedin.com##.jserp-ad-container
 linkedin.com##.lynda-cta-banner
@@ -592071,7 +592066,6 @@ pdfdrive.com###subscribe-heading
 pdfdrive.com###subscribebox-cats
 pdfdrive.com,armorgames.com##.premium-promo
 pdfdrive.to##.accept-cookie-container
-pdfdrive.to,linkedin.com##.accept-cookie-container
 pdfescape.com###pdfe_cmp
 pdfforge.org##.adsenseadsense
 pdfonlineinvoi745.icu
@@ -600627,7 +600621,6 @@ rbc.ua##.read-in-socials
 rbc.ua##.s-cookie
 rbc.ua##.telegram-link
 rbc.ua##div[class^="social-likes-"]
-rbc.ua,knb.ne.jp,crisisgroup.org##.s-cookie
 rbc.ua,overlord-anime.com##.navi-share
 rbcmontgomery.com
 rbfcu-bank9.firebaseapp.com
@@ -649098,8 +649091,6 @@ vidlii.com##ins.adsbygoogle
 vidload.online###pauseBanner
 vidload.online##.bottom-bar
 vidmatrixa.com,vidchampions.com,vidavaca.cc,vindaz.shop,xca.cymru,vidara.to,vidara.so##.ad-download-box
-vidmoly.biz,vidmoly.me,vidmoly.net,vidmoly.to###adsblock
-vidmoly.biz,vidmoly.me,vidmoly.net,vidmoly.to###x-adb-root
 vidmoly.org,vidmoly.biz,vidmoly.me,vidmoly.net,vidmoly.to###adsblock
 vidmoly.org,vidmoly.biz,vidmoly.me,vidmoly.net,vidmoly.to###x-adb-root
 vidmoly.to###vope
@@ -928840,6 +928831,7 @@ zzzyk.com###Tinfo
 ||campfirecroutondecorator.com^
 ||campfirewf.tt-qe5.omtrdc.net^
 ||camph.org^
+||camphobullied.com^
 ||campinas.jovempanfm.go-static.info^
 ||camping-car.goaserv.com^
 ||camping.postofficeltd.tt.omtrdc.net^
@@ -956391,6 +956383,7 @@ zzzyk.com###Tinfo
 ||cmu8y2wm12ooip4nm.cfd^
 ||cmusnauluocou.online^
 ||cmuzslpdtz.duckdns.org^
+||cmvesjwfgyxvq.site^
 ||cmvgisitaslsd.online^
 ||cmvietcombank.com^
 ||cmx01oudappr-ht-2.net.daraz.com^
@@ -989607,6 +989600,7 @@ zzzyk.com###Tinfo
 ||dkacs.airvidachambers.com^
 ||dkagfcjncrowt.space^
 ||dkaktsb.icu^
+||dkankddyrgwtj.website^
 ||dkaon1jjeo.com^
 ||dkaoyunvretem.website^
 ||dkatmoviehd1.profiles.freshegg.net.daraz.com^
@@ -1381276,6 +1381270,7 @@ zzzyk.com###Tinfo
 ||exenunegpxcyk.space^
 ||exepahzmgwfiz.site^
 ||exercecocket.qpon^
+||exercesefton.com^
 ||exercisepatronize.com^
 ||exertgasless.click^
 ||exertsgarten.cfd^
@@ -1394189,6 +1394184,7 @@ zzzyk.com###Tinfo
 ||frisiigudge.qpon^
 ||friskisstockholm.goasrv.com^
 ||friskydoweral.com^
+||friskyfever.com^
 ||frist2dskbg.firebaseapp.com^
 ||frist2dskbg.web.app^
 ||fristtaiahafretter.cfd^
@@ -1395907,6 +1395903,7 @@ zzzyk.com###Tinfo
 ||fundacjamare.pl/*/assets/javascripts/cookies.min.js
 ||fundamentalobjected.com^
 ||fundescended.com^
+||fundguidebook.com^
 ||funding.365businessfinance.co.uk^
 ||funding.365finance.co.uk^
 ||funding.365finance.ie^
@@ -1395979,6 +1395976,7 @@ zzzyk.com###Tinfo
 ||funnycocoa.info^
 ||funnydoggifts.com^
 ||funnygames.veramorozova.com^
+||funnyhobby.com^
 ||funnyjunk.com/site/js/extra/pre
 ||funnymap.org^
 ||funnyvot.com^
@@ -1427852,6 +1427850,7 @@ zzzyk.com###Tinfo
 ||gracefulmilk.com^
 ||gracefulmouse.com^
 ||gracefulpony.info^
+||gracefulsail.me^
 ||gracehill.net.daraz.com^
 ||gracequaff.cfd^
 ||graces-bag.com^
@@ -1462833,6 +1462832,7 @@ zzzyk.com###Tinfo
 ||itefntyjnozqb.site^
 ||itei.org.mx^
 ||iteiqzzmzawtu.online^
+||itelrkjphlulv.website^
 ||item.gmarket.co.kr/Etc/IslandDeliverySearchData
 ||items-check.com^
 ||itemslice.com^
@@ -1528471,6 +1528471,7 @@ zzzyk.com###Tinfo
 ||mamkefu.kanuomei.com^
 ||mamkt.ht-bc.jp^
 ||mamloka.keepo.bio^
+||mamluksslappy.com^
 ||mamminfinfish.com^
 ||mammocksambos.com^
 ||mammothflow.pro^
@@ -1560623,7 +1560624,6 @@ zzzyk.com###Tinfo
 ||nhentai.com/r34games.gif
 ||nhentai.net/api/_/popunder?$popup
 ||nhentai.to/ads/
-||nhentai.to/js/combined.*.js?
 ||nhercules.emailviherculesion.uhercules.net.daraz.com^
 ||nhf1oe587v3l.w1ptgymrqpkqq1.cyou^
 ||nhfchurch.screenconnect.com^
@@ -1560788,6 +1560788,7 @@ zzzyk.com###Tinfo
 ||nicolive.cdn.nimg.jp/relive/sp/browser-logs.*.js
 ||nicolive.cdn.nimg.jp/relive/sp/trackingService.
 ||nicolive.cdn.nimg.jp/relive/sp/trackingService.*.js
+||nicolochablis.com^
 ||niconbvmvvnmx.weebly.com^
 ||nicovideo.jp/analyze/
 ||nicovideo.jp/api/counter/
@@ -1601567,6 +1601568,7 @@ zzzyk.com###Tinfo
 ||poortrickyreferencebancolombia.clavedinamic25.repl.co^
 ||pooscoiin.com^
 ||poosh.wizzo.media^
+||pootytacanahatless.cfd^
 ||poouccoin.com^
 ||pooucooin.com^
 ||pooye-ads.com^
@@ -1602714,6 +1602716,7 @@ zzzyk.com###Tinfo
 ||povrat-poreza.firebaseapp.com^
 ||povrat-poreza.web.app^
 ||povtbi.automovilesalhambra.es^
+||povvvverz.one/dirpod.ha
 ||pow46ru6c.com^
 ||powa-ingest-prod-*.video-player.arcpublishing.com^
 ||powantoke.rest^
@@ -1611238,6 +1611241,7 @@ zzzyk.com###Tinfo
 ||qjgnazfpjjflv.online^
 ||qjgnmndhtsvks.site^
 ||qjgqefrkcuokn.website^
+||qjgqpcwkhuwjf.online^
 ||qjh.h6gy3iw2mfz2cuv9mcxm9.cyou^
 ||qji11.vercel.app^
 ||qjith.nativepet.com^
@@ -1662999,6 +1663003,7 @@ zzzyk.com###Tinfo
 ||showmeyouradsnow.com^$third-party
 ||showmore.app^
 ||showmore.app^$document
+||showntour.com^
 ||shows.anticipate-event.com^
 ||shows.anticipate-london.com^
 ||showsclicka.com^
@@ -1665428,6 +1665433,7 @@ zzzyk.com###Tinfo
 ||skfreebsddofreebsdtruy-dofreebsdtruy.emafreebsdlvfreebsdsfreebsdon.net.daraz.com^
 ||skfteochnscwc.online^
 ||skgiibpdmsaqn.space^
+||skgotdzbcelvz.site^
 ||skgpczjykhobz.site^
 ||skgth.mainecoastlife.com^
 ||skgxbarmbvkqf.site^
@@ -1707616,7 +1707622,6 @@ zzzyk.com###Tinfo
 ||sula-new.ekahal.com^
 ||sulafatmortals.com^
 ||sulasok.*/00BANNER_
-||sulasok.cz/00BANNER_UJDVNKOK3U.gif
 ||sulasok.mom/intro-video-webp.php
 ||sulasokvid.icu/intro-video-webp.php
 ||sulasokvids.icu/intro-video-webp.php
@@ -1723581,6 +1723586,7 @@ zzzyk.com###Tinfo
 ||tmdcevtkonrax.site^
 ||tmddj.nicotinos.co.uk^
 ||tmdh.thatsmydreamholiday.com^
+||tmdjqvpdzrfjw.website^
 ||tmds-bo-pp.fhp.net.daraz.com^
 ||tmdtargets.net.daraz.com^
 ||tmdtoxcrjwljb.site^
@@ -1743599,6 +1743605,7 @@ zzzyk.com###Tinfo
 ||ukjlox.topbusinessclass.com^
 ||ukjmrtjwlk.com^
 ||ukjphn.vitaminler.com^
+||ukjvphjutoopw.site^
 ||ukjygwcfaawce.online^
 ||ukkngphlpvcgi.site^
 ||ukkphczkthpiosuezgfj.supabase.co/rest/v*/rpc/track_view
@@ -1769290,6 +1769297,7 @@ zzzyk.com###Tinfo
 ||vtvfmsslneyko.site^
 ||vtvfwz.zvet.ru^
 ||vtw.accountchef-api-backup-s3-cache-production.tt.omtrdc.net^
+||vtwjbjwlxnjkz.website^
 ||vtwlsqs.cn^
 ||vtwqzbrohcgdt.online^
 ||vtws.net.daraz.com^
@@ -1769581,6 +1769589,7 @@ zzzyk.com###Tinfo
 ||vwfsba.jeek.jp^
 ||vwfwdxariknxp.website^
 ||vwfxuhjgwwent.online^
+||vwhgvyxoezsyi.site^
 ||vwhhsovqtt.icu^
 ||vwietcombank.com^
 ||vwiind.beautyforever.com^
@@ -1779293,6 +1779302,7 @@ zzzyk.com###Tinfo
 ||woyaoq.com/201904100958_5cad4dbac9c5f.png
 ||woyawayluger.qpon^
 ||woyiman.com^
+||woyurupinjuew.website^
 ||wozdcc.vidaxl.at^
 ||wozlqiywlhumb.online^
 ||woztdphx.healfastrx.com^
@@ -1779485,6 +1779495,7 @@ zzzyk.com###Tinfo
 ||wpsmmx.lueneburger-heide-jobanzeiger.de^
 ||wpsnihocptjti.site^
 ||wpsxwkz.com^
+||wptbgydexjbuc.site^
 ||wptcd.com^
 ||wptm.worldvision.org^
 ||wptmpreprod.worldvision.org^
@@ -1799404,6 +1799415,7 @@ zzzyk.com###Tinfo
 ||xtube.com/staticcdn/promotion/
 ||xtv.cz/api/v3/log/
 ||xtweixin.net.daraz.com^
+||xtxjrcvugvmxc.site^
 ||xtxwva.intersport.com.tr^
 ||xtxytmqzywwfj.space^
 ||xtxzcgnuvdwrg.site^
@@ -1807550,6 +1807562,7 @@ zzzyk.com###Tinfo
 ||zjvjeghnomike.website^
 ||zjvrbcwdfdrky.store^
 ||zjwjcjiozdear.online^
+||zjwjdntbuqran.website^
 ||zjxc.com/source/plugin/e6_xc_ad/
 ||zjxmrrgeqndlx.space^
 ||zjxuuk.goldpang.com^
@@ -1810475,6 +1810488,7 @@ zzzyk.com###Tinfo
 ||zwszd.drzenovia.com^
 ||zwtiif.veillon.ch^
 ||zwtpmjjbuvfyr.website^
+||zwtqvtpdqbosc.space^
 ||zwubipwic.com^
 ||zwuccizucabh.in^
 ||zwuyzk.aabcollection.com^
