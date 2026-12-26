@@ -1,0 +1,56 @@
+name: AdGuard compiler runtime tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/tooling/adguard-compilers/**"
+      - "scripts/projections/validate-adguard-filters.mjs"
+      - "scripts/projections/validate-adguard-dns.mjs"
+      - "vendor/**"
+      - ".github/workflows/AdGuard Compiler Runtime Tests.yml"
+      - ".github/workflows/Refresh AdGuard Compiler Runtime.yml"
+      - ".github/workflows/Generate and Push Adblock Rule Collection.yml"
+      - ".github/workflows/Generate and Push Adblock Rule Collection Lite.yml"
+      - ".github/workflows/Generate AdBlock DNS Rules.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/tooling/adguard-compilers/common.mjs
+          node --check scripts/tooling/adguard-compilers/prepare.mjs
+          node --check scripts/tooling/adguard-compilers/build-bundle.mjs
+          node --check scripts/projections/validate-adguard-filters.mjs
+          node --check scripts/projections/validate-adguard-dns.mjs
+
+      - name: Prepare bundled offline runtime
+        run: |
+          node scripts/tooling/adguard-compilers/prepare.mjs \
+            --offline-only \
+            --runtime-dir "$RUNNER_TEMP/adguard-offline-runtime"
+
+      - name: Validate Main and Lite ABP outputs offline
+        run: |
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION.txt
+          node scripts/projections/validate-adguard-filters.mjs ADBLOCK_RULE_COLLECTION_Lite.txt
+
+      - name: Validate Main and Lite DNS outputs offline
+        run: |
+          node scripts/projections/validate-adguard-dns.mjs \
+            ADBLOCK_RULE_COLLECTION_DNS.txt \
+            ADBLOCK_RULE_COLLECTION_DNS_Lite.txt
