@@ -61,7 +61,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | esprima | 4.0.1 | BSD-2-Clause |
 | filters | estraverse | 5.3.0 | BSD-2-Clause |
 | filters | esutils | 2.0.3 | BSD-2-Clause |
-| filters | fast-deep-equal | 3.1.3 | MIT |
+| filters | fast-deep-equal | 3.1.5 | MIT |
 | filters | fast-uri | 3.1.9 | BSD-3-Clause |
 | filters | form-data | 4.0.7 | MIT |
 | filters | function-bind | 1.1.2 | MIT |
@@ -91,7 +91,7 @@ The two primary compiler license texts are also copied into this directory.
 | filters | json-schema-traverse | 1.0.0 | MIT |
 | filters | json5 | 2.2.3 | MIT |
 | filters | kind-of | 6.0.3 | MIT |
-| filters | lru-cache | 11.6.4 | BlueOak-1.0.0 |
+| filters | lru-cache | 11.6.8 | BlueOak-1.0.0 |
 | filters | map-obj | 4.3.0 | MIT |
 | filters | math-intrinsics | 1.1.0 | MIT |
 | filters | md5 | 2.3.0 | BSD-3-Clause |
@@ -161,7 +161,7 @@ The two primary compiler license texts are also copied into this directory.
 | hostlist | decamelize | 1.2.0 | MIT |
 | hostlist | emoji-regex | 8.0.0 | MIT |
 | hostlist | escape-string-regexp | 1.0.5 | MIT |
-| hostlist | fast-deep-equal | 3.1.3 | MIT |
+| hostlist | fast-deep-equal | 3.1.5 | MIT |
 | hostlist | fast-json-stable-stringify | 2.1.0 | MIT |
 | hostlist | find-up | 4.1.0 | MIT |
 | hostlist | get-caller-file | 2.0.5 | ISC |
